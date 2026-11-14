@@ -87,6 +87,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `test/pairing/` and `PAIRING_*` environment variables.
 - Document the reply-pairing transport envelope, whole-fragment DNP3 holding
   and the delivery, envelope and management smoke checks.
+- IEC 104 reply pairing tolerates direct error mirrors with P/N=0 as terminal replies without data authority.
 - Separate DNP3 Secure Operations Confirm/link session rules and explicit
   unsolicited permission. Learner suggestions retain autonomous/session
   message classes and recertify or withhold older proofs. Rule and ruleset

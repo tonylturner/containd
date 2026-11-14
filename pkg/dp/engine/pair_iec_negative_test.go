@@ -112,7 +112,7 @@ func directIECRequest(row iecProcedure) iec104.PairShape {
 func TestIECDirectNegativeMirrorCoverage(t *testing.T) {
 	row, _ := iecProcedureFor(46)
 	q := directIECRequest(row)
-	for _, field := range []string{"ioa", "ca", "type", "originator", "value", "select", "time", "test", "positive", "after-confirmation"} {
+	for _, field := range []string{"ioa", "ca", "type", "originator", "value", "select", "time", "test", "after-confirmation"} {
 		for cause := uint8(44); cause <= 47; cause++ {
 			t.Run(fmt.Sprintf("%s/cause=%d", field, cause), func(t *testing.T) {
 				r := iecPairAdapter{}.Copy(q)
@@ -135,8 +135,6 @@ func TestIECDirectNegativeMirrorCoverage(t *testing.T) {
 					r.Objects[0].Time[0]++
 				case "test":
 					r.Test = true
-				case "positive":
-					r.Negative = false
 				case "after-confirmation":
 					state.Phase = 1
 				}
@@ -146,25 +144,40 @@ func TestIECDirectNegativeMirrorCoverage(t *testing.T) {
 			})
 		}
 	}
-	// P/N=0 remains a mismatch for every procedure, including optional Read
-	// confirmation and global interrogation stages.
+	// Some peers leave P/N clear on a direct error mirror. It still closes
+	// authority for every procedure without an initial confirmation.
 	for _, row := range iecProcedures {
-		t.Run("positive/type="+iecTypeName(row.Type), func(t *testing.T) {
-			now := time.Unix(1000, 0)
-			b := newPairing("iec104", pairResources(), false, nil)
-			defer b.close()
-			q := directIECRequest(row)
-			if why := b.apply(pairIE(q), dpi.ClientToServer, requestPermit{}, now); why != pairOK {
-				t.Fatal(why)
-			}
-			for cause := uint8(44); cause <= 47; cause++ {
+		for cause := uint8(44); cause <= 47; cause++ {
+			t.Run(fmt.Sprintf("positive/type=%d/cause=%d", row.Type, cause), func(t *testing.T) {
+				now := time.Unix(1000, 0)
+				b := newPairing("iec104", pairResources(), false, nil)
+				defer b.close()
+				q := directIECRequest(row)
+				if why := b.apply(pairIE(q), dpi.ClientToServer, requestPermit{}, now); why != pairOK {
+					t.Fatal(why)
+				}
 				r := iecPairAdapter{}.Copy(q)
 				r.Cause = cause
-				if _, why := b.inspect(pairIE(r), dpi.ServerToClient, now); why != pairMismatch {
-					t.Fatal("direct positive error", cause, why)
+				state, terminal, why := (iecPairAdapter{}).Advance(q, pairProgress{}, r)
+				if why != pairOK || !state.Closed || state.Phase != iecDirectErrorPhase || terminal {
+					t.Fatalf("mirror must close authority and retain only mismatch history: %+v %t %s", state, terminal, why)
 				}
-			}
-		})
+				if class, why := b.inspect(pairIE(r), dpi.ServerToClient, now); class != rules.ClassSolicited || why != pairOK {
+					t.Fatal("mirror classification", class, why)
+				}
+				if why := b.apply(pairIE(r), dpi.ServerToClient, requestPermit{}, now); why != pairOK {
+					t.Fatal("mirror", why)
+				}
+				later := iecPairAdapter{}.Copy(q)
+				later.Cause = row.ConfirmCause
+				if _, _, why := (iecPairAdapter{}).Advance(q, state, later); why != pairMismatch {
+					t.Fatal("closed adapter accepted confirmation", why)
+				}
+				if _, why := b.inspect(pairIE(later), dpi.ServerToClient, now); why != pairMismatch {
+					t.Fatal("closed ledger accepted confirmation", why)
+				}
+			})
+		}
 	}
 }
 

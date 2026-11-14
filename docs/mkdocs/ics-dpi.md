@@ -156,11 +156,12 @@ accepts COT37; groups1–4 accept COT37 or their matching COT38–41. Read102 ma
 receive COT7 before COT5 data. Command termination may echo the select bit;
 a fresh request replaces a confirmed command awaiting only optional termination.
 Select and execute remain separate requests. Clock-sync replies with COT6 reset.
-An exact direct negative mirror (COT44–47, P/N=1) terminates a supported request
-without granting data authority; later replies cannot borrow it. Direct errors
-with P/N=0 while awaiting initial confirmation remain mismatches. A single exact
-error echo after a negative ACT_CON is separately tolerated under the original
-request's coverage and deadline; negative confirmation closes data authority.
+An exact direct error mirror (COT44–47) with either P/N value terminates a
+supported request without granting data authority; later replies cannot borrow
+it. P/N=0 is tolerated because some stacks send it without an initial ACT_CON.
+A single exact error echo after a negative ACT_CON is separately tolerated under
+the original request's coverage and deadline; negative confirmation closes data
+authority.
 
 The gated unit is a Modbus ADU, IEC APDU or DNP3 **application fragment**, not
 a whole multi-fragment response. Earlier allowed DNP3 fragments may reach the
