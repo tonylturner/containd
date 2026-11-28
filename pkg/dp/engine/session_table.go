@@ -280,6 +280,19 @@ func (t *sessionTable) installPolicy(snap *rules.Snapshot, abortPartial bool) se
 	active, hasICS := t.iecAdapter.installLocked(snap)
 	now := t.now()
 	for key, s := range t.sessions {
+		// A replacement has its own admission envelope, even when its
+		// parent is already aborted. Never publish a proposal across a
+		// mode change or after it has left that envelope.
+		if n := s.next; n != nil {
+			ctx := t.sessionContext(n)
+			matched, mode := t.effectiveModeLocked(ctx, n.flow, n.inline)
+			if !matched || mode != n.mode {
+				n.releaseInspection()
+				s.next = nil
+			} else {
+				n.ctx = ctx
+			}
+		}
 		if s.state != sessionSynSent && s.state != sessionEstablished {
 			continue
 		}
