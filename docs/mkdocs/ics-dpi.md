@@ -169,6 +169,10 @@ peer before a later fragment is denied. Every payload byte on a packet needs
 complete allowed-unit coverage: a forbidden or incomplete coalesced tail holds
 the packet, including its otherwise allowed prefix. TCP retransmissions do not
 create another grant or advance a reply twice.
+Coalesced replies follow the same stage order as separate packets, including
+IEC ACT_CON followed by ACT_TERM and successive DNP3 application fragments.
+Stage transitions remain speculative until every carrying packet is releasable;
+a later invalid unit discards the batch without publishing partial grant changes.
 
 **Every byte of a gated unit—Modbus ADU, DNP3 application fragment or IEC APDU—must
 reach the firewall within the 1 s hold.** This is separate from the longer reply

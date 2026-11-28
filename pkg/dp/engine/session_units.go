@@ -16,6 +16,36 @@ func (t *sessionTable) prepareUnitsLocked(s *trackedSession, dir int, frames []d
 	if s.pairing == nil {
 		return pairUnsupported
 	}
+	if len(frames) == 0 {
+		return pairOK
+	}
+	d := s.dirs[dir]
+	n := len(frames)
+	for _, f := range d.frames {
+		if f.operation != nil {
+			n++
+		}
+	}
+	return s.pairing.preview(n, func() pairReason {
+		// Complete units on a still-held packet were prepared on an
+		// earlier read. Replay them before inspecting the new suffix.
+		for _, f := range d.frames {
+			if f.operation != nil {
+				op := *f.operation
+				class, why := s.pairing.inspect(op.frame, op.dir, now)
+				if why != pairOK {
+					return why
+				}
+				if why := advancePairPreview(s.pairing, op, class, now); why != pairOK {
+					return why
+				}
+			}
+		}
+		return t.stageUnitsLocked(s, dir, frames, now, res)
+	})
+}
+
+func (t *sessionTable) stageUnitsLocked(s *trackedSession, dir int, frames []dpi.DecodedFrame, now time.Time, res *sessionResult) pairReason {
 	d := s.dirs[dir]
 	compiled := t.ruleOwner.current.Load()
 	if compiled == nil {
@@ -62,6 +92,11 @@ func (t *sessionTable) prepareUnitsLocked(s *trackedSession, dir int, frames []d
 		}
 		permit.Contexts = pairCopyContexts(permit.Contexts)
 		op := &pairOperation{frame: owned, dir: dpiDir(dir), permit: permit, nonAdmit: nonAdmit}
+		if why := advancePairPreview(s.pairing, *op, class, now); why != pairOK {
+			lease.Release()
+			contexts.Release()
+			return why
+		}
 		for i := range d.frames {
 			p := &d.frames[i]
 			if p.start == f.Start && p.end == f.End {
@@ -73,6 +108,17 @@ func (t *sessionTable) prepareUnitsLocked(s *trackedSession, dir int, frames []d
 		}
 	}
 	return failure
+}
+
+// Only response progression can affect subsequent units of this direction.
+// Requests cannot authorize replies in the request direction: leave their
+// admission/conflict checks at release, so an incomplete or forbidden sibling
+// is still judged before the gate decides whether any request may open a grant.
+func advancePairPreview(b sessionPairing, op pairOperation, class rules.MessageClass, now time.Time) pairReason {
+	if class == rules.ClassSolicited || class == rules.ClassAutonomous {
+		return applyPairOperation(b, op, now)
+	}
+	return pairOK
 }
 
 func (t *sessionTable) unitPolicyLocked(s *trackedSession, dir int, f dpi.DecodedFrame, class rules.MessageClass, paired bool, compiled *compiledRules, now time.Time, res *sessionResult) (requestPermit, bool, pairReason) {

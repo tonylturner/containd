@@ -74,6 +74,7 @@ type sessionPairing interface {
 	apply(dpi.DecodedFrame, dpi.StreamDir, requestPermit, time.Time) pairReason
 	retain(dpi.DecodedFrame, dpi.StreamDir) (dpi.DecodedFrame, *limits.Lease, pairReason)
 	transact([]pairOperation, time.Time) pairReason
+	preview(int, func() pairReason) pairReason
 	expire(time.Time)
 	reauthorize(*compiledRules, rules.EvalContext, time.Time) pairReason
 	close()

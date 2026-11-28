@@ -46,3 +46,42 @@ func TestPairingLedgerTransaction(t *testing.T) {
 		})
 	}
 }
+
+func TestPairingLedgerPreviewRestoresGrantsAndLeases(t *testing.T) {
+	for _, outcome := range []pairReason{pairOK, pairMismatch} {
+		t.Run(string(outcome), func(t *testing.T) {
+			now := time.Unix(1000, 0)
+			resources := pairResources()
+			total := 0
+			b := newPairing("modbus", resources, false, &total)
+			defer b.close()
+			old, proposed := pairRead(99), pairRead(1)
+			if why := b.apply(pairMB(old), dpi.ClientToServer, requestPermit{}, now); why != pairOK {
+				t.Fatal(why)
+			}
+			before := resources.Budget.Status().InUse
+			why := b.preview(2, func() pairReason {
+				if why := b.apply(pairMB(proposed), dpi.ClientToServer, requestPermit{}, now); why != pairOK {
+					return why
+				}
+				if why := b.apply(pairMB(pairMBReply(old)), dpi.ServerToClient, requestPermit{}, now); why != pairOK {
+					return why
+				}
+				return outcome
+			})
+			if why != outcome || total != 1 || resources.Budget.Status().InUse != before {
+				t.Fatal("preview published grant or lease changes", why, total, resources.Budget.Status())
+			}
+			if _, why := b.inspect(pairMB(pairMBReply(old)), dpi.ServerToClient, now); why != pairOK {
+				t.Fatal("preview closed the original grant", why)
+			}
+			if _, why := b.inspect(pairMB(pairMBReply(proposed)), dpi.ServerToClient, now); why != pairUnpaired {
+				t.Fatal("preview opened a grant", why)
+			}
+			b.close()
+			if resources.Budget.Status().InUse != 0 || total != 0 {
+				t.Fatal("preview retained leases after close")
+			}
+		})
+	}
+}

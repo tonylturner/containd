@@ -10,8 +10,8 @@ import (
 	"github.com/tonylturner/containd/pkg/dp/rules"
 )
 
-// Operations are owned by existing physical frame records. They have no grant
-// state until the gate releases every carrying token under the session lock.
+// Operations are owned by existing physical frame records. They publish no
+// grant state until the gate releases every carrying token under the session lock.
 type pairOperation struct {
 	frame    dpi.DecodedFrame
 	dir      dpi.StreamDir
@@ -49,7 +49,36 @@ func (b *pairLedger[K, S]) transact(ops []pairOperation, now time.Time) pairReas
 	if len(ops) == 0 {
 		return pairOK
 	}
-	n := int64(len(b.grants)+len(b.markers)+len(ops)+1) * 256
+	return b.transaction(len(ops), true, func() pairReason {
+		for _, op := range ops {
+			if why := applyPairOperation(b, op, now); why != pairOK {
+				return why
+			}
+		}
+		return pairOK
+	})
+}
+
+// Preview uses the commit journal itself, always rolling it back. Later units
+// can see earlier stage transitions without publishing grants or refunding any
+// existing leases before the physical packet gate's commit point.
+func (b *pairLedger[K, S]) preview(n int, prepare func() pairReason) pairReason {
+	return b.transaction(n, false, prepare)
+}
+
+func applyPairOperation(b sessionPairing, op pairOperation, now time.Time) pairReason {
+	if op.nonAdmit {
+		class, reason := b.inspect(op.frame, op.dir, now)
+		if class == rules.ClassSolicited {
+			return reason
+		}
+		return pairOK
+	}
+	return b.apply(op.frame, op.dir, op.permit, now)
+}
+
+func (b *pairLedger[K, S]) transaction(operations int, commit bool, run func() pairReason) pairReason {
+	n := int64(len(b.grants)+len(b.markers)+operations+1) * 256
 	credit, ok := b.resources.Budget.Reserve(b.class(), limits.CategoryPairing, n)
 	if !ok {
 		return stateLimit
@@ -69,24 +98,11 @@ func (b *pairLedger[K, S]) transact(ops []pairOperation, now time.Time) pairReas
 	if b.total != nil {
 		total = *b.total
 	}
-	journal := &pairJournal[K, S]{created: make([]*pairGrant[K, S], 0, len(ops)), removed: make([]*pairGrant[K, S], 0, len(ops)+len(original))}
+	journal := &pairJournal[K, S]{created: make([]*pairGrant[K, S], 0, operations), removed: make([]*pairGrant[K, S], 0, operations+len(original))}
 	b.journal = journal
-	why := pairOK
-	for _, op := range ops {
-		if op.nonAdmit {
-			class, reason := b.inspect(op.frame, op.dir, now)
-			if class == rules.ClassSolicited && reason != pairOK {
-				why = reason
-				break
-			}
-			continue
-		}
-		if why = b.apply(op.frame, op.dir, op.permit, now); why != pairOK {
-			break
-		}
-	}
+	why := run()
 	b.journal = nil
-	if why == pairOK {
+	if commit && why == pairOK {
 		for _, lease := range journal.storageRemoved {
 			lease.Release()
 		}

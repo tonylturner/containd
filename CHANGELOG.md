@@ -103,7 +103,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Reply pairing invalidates pending replacement handshakes on policy mode
-  changes so monitor incarnations cannot bypass enforcement.
+  changes so monitor incarnations cannot bypass enforcement, and validates
+  coalesced reply stages sequentially without committing partial batches.
 - Remove synchronous full-history scans from IEC 104 incident retention so
   monitor-mode inspection stays fast without changing observations or evidence.
 - Active-flow metrics derive from current occupancy and reset correctly on
