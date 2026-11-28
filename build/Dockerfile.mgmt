@@ -43,12 +43,15 @@ RUN mkdir -p /data/tls /data/ssh /data/logs /data/services /data/config-backups 
 # All embedded services are installed via apk. Envoy is from the upstream image
 # because the Wolfi envoy packages are Datawire/Cilium forks, not stock upstream.
 # Pin digest for reproducibility; bump periodically for security patches.
+# CI and release builds skip the layer cache for the envoy-deps and runtime
+# stages (no-cache-filters), so every published image installs current Wolfi
+# packages instead of reusing an older package layer.
 FROM cgr.dev/chainguard/wolfi-base:latest@sha256:360896efb0753a5701c48f860e17130c205eae5a264797aa3e7ea126ee2923a7 AS envoy-deps
 RUN apk update && apk add --no-cache libstdc++
 
 FROM envoyproxy/envoy:v1.31.2 AS envoy-src
 
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:360896efb0753a5701c48f860e17130c205eae5a264797aa3e7ea126ee2923a7
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:360896efb0753a5701c48f860e17130c205eae5a264797aa3e7ea126ee2923a7 AS runtime
 
 # Install runtime packages: embedded services + troubleshooting tools.
 # NTP: chrony replaces openntpd (not available in Wolfi).

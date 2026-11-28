@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.44] - 2026-11-27
+
 ### Breaking
 
 - Top-talker endpoints and CLI use a retention object (`semantics: recent`,
@@ -110,6 +112,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Uninspectable transport traffic is dropped for ALLOW and DENY alike;
   configurations remain valid and rule warnings identify the cause and repair.
   See CSAF advisory `containd-2026-004` for affected versions and workarounds.
+- Advisory `containd-2026-003` revision 3: both images still ship Wolfi
+  ClamAV 1.5.2-r7, so 0.1.44 remains affected when ClamAV-mode HTTP scanning
+  is enabled. The workarounds are unchanged.
+- Rebuild the management image on Wolfi nginx-mainline 1.31.10, fixing
+  CVE-2026-113425, CVE-2026-121810, CVE-2026-123007, CVE-2026-123633,
+  CVE-2026-118899 and CVE-2026-123634 in the bundled reverse proxy. The rendered
+  reverse-proxy configuration uses TLS listeners but no mail, HTTP/2, HTTP/3
+  or resolver directives.
 
 ## [0.1.43] - 2026-11-13
 
@@ -2932,7 +2942,8 @@ these changes.
 - Schedule predicate evaluation is allocation-free.
 - TCP reassembler uses pre-allocated segment buffers.
 
-[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.43...HEAD
+[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.44...HEAD
+[0.1.44]: https://github.com/tonylturner/containd/compare/v0.1.43...v0.1.44
 [0.1.43]: https://github.com/tonylturner/containd/compare/v0.1.42...v0.1.43
 [0.1.42]: https://github.com/tonylturner/containd/compare/v0.1.41...v0.1.42
 [0.1.41]: https://github.com/tonylturner/containd/compare/v0.1.40...v0.1.41

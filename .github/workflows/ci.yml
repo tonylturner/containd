@@ -190,6 +190,9 @@ jobs:
           tags: containd/containd:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # Reinstall OS packages on every build; a cached package layer
+          # would ship stale (possibly vulnerable) packages.
+          no-cache-filters: envoy-deps,runtime
       - name: AV scanning gate smoke
         env:
           COMPOSE_FILE: deploy/docker-compose.smoke.yml:${{ runner.temp }}/av-ci.yml
