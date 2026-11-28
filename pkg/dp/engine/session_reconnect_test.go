@@ -81,15 +81,14 @@ func TestPairingReconnectLifecycle(t *testing.T) {
 			name = "expiry-pins-reset-io"
 		}
 		t.Run(name, func(t *testing.T) {
-			f := newResetFlow(t, 502)
 			started, release := make(chan struct{}), make(chan struct{})
 			unblock := sync.OnceFunc(func() { close(release) })
 			t.Cleanup(unblock)
-			f.e.sessions.ctDelete = func(context.Context, conntrack.DeleteRequest) error {
+			f := newResetFlowWithDelete(t, 502, func(context.Context, conntrack.DeleteRequest) error {
 				close(started)
 				<-release
 				return nil
-			}
+			})
 			f.syn()
 			if d := f.handle(f.segment(false, f.isn, resyncServerISN, ackPsh, modbusADU(1, 6, 1, 2))); d.Action != capture.Drop {
 				t.Fatal(d)

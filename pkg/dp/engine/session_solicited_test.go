@@ -41,9 +41,9 @@ func runtimePairEngine(t *testing.T, snap rules.Snapshot, enabled bool) *Engine 
 	if err != nil {
 		t.Fatal(err)
 	}
+	e.sessions.ctDelete = func(context.Context, conntrack.DeleteRequest) error { return nil }
 	startBlockWorker(t, e)
 	t.Cleanup(e.Close)
-	e.sessions.ctDelete = func(context.Context, conntrack.DeleteRequest) error { return nil }
 	e.LoadRules(snap)
 	return e
 }

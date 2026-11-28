@@ -5,6 +5,7 @@ package engine
 
 import (
 	"context"
+	"encoding/binary"
 	"fmt"
 	"net"
 	"strconv"
@@ -36,14 +37,16 @@ func newEnforceEngine(t *testing.T, def rules.Action, entries ...rules.Entry) (*
 	t.Helper()
 	up := &blockRecorder{}
 	e, err := New(Config{
-		Capture:    capture.Config{Interfaces: []string{"eth0", "eth1"}},
-		Enforce:    EnforceConfig{ClearMark: noPolicyMarks, Enabled: true, Updater: up},
-		DPIEnabled: true,
-		DPIMode:    "enforce",
+		Capture:       capture.Config{Interfaces: []string{"eth0", "eth1"}},
+		Enforce:       EnforceConfig{ClearMark: noPolicyMarks, Enabled: true, Updater: up},
+		DPIEnabled:    true,
+		DPIMode:       "enforce",
+		ResetInjector: &session.Fake{},
 	})
 	if err != nil {
 		t.Fatalf("new engine: %v", err)
 	}
+	e.sessions.ctDelete = func(context.Context, conntrack.DeleteRequest) error { return nil }
 	startBlockWorker(t, e)
 	e.LoadRules(rules.Snapshot{Default: def, Firewall: entries, IDS: rules.IDSConfig{Enabled: true}})
 	return e, up
@@ -116,9 +119,6 @@ func sendInline(e *Engine, pkt capture.Packet) capture.Decision {
 
 func inlineHandshake(t *testing.T, e *Engine, clientPort, serverPort uint16) {
 	t.Helper()
-	e.sessions.injector = &session.Fake{}
-	e.sessions.health.clear(faultInjector)
-	e.sessions.ctDelete = func(context.Context, conntrack.DeleteRequest) error { return nil }
 	syn := connSegment(false, clientPort, serverPort, 100, capture.TCPFlagSYN, nil)
 	ack := connSegment(true, clientPort, serverPort, 500, capture.TCPFlagSYN|capture.TCPFlagACK, nil)
 	ack.TCP.Ack = 100
@@ -127,6 +127,16 @@ func inlineHandshake(t *testing.T, e *Engine, clientPort, serverPort uint16) {
 			t.Fatalf("handshake=%+v", d)
 		}
 	}
+}
+
+// dnp3AppSequence updates this single-data-block fixture's application
+// sequence and its data CRC.
+func dnp3AppSequence(frame []byte, seq uint8) []byte {
+	frame = append([]byte(nil), frame...)
+	frame[11] = frame[11]&0xf0 | seq&0x0f
+	dataEnd := len(frame) - 2
+	binary.LittleEndian.PutUint16(frame[dataEnd:], dnp3CRC(frame[10:dataEnd]))
+	return frame
 }
 
 func decodedProtocolEvents(e *Engine, proto string) int {
@@ -161,12 +171,15 @@ func TestDNP3ReplyNotEnforcedUnderDefaultDeny(t *testing.T) {
 		t.Fatal("the reply produced a verdict")
 	}
 
-	// A second poll on the same connection, then on a new one.
-	sendInline(e, connSegment(false, 41000, dnp3Port, 118, ackPsh, dnp3Read))
-	sendInline(e, connSegment(true, 41000, dnp3Port, 517, ackPsh, dnp3Response))
+	// A second poll uses the next DNP3 application sequence. Replaying sequence
+	// 1 after its completed response is a duplicate, not a valid re-poll.
+	sendInline(e, connSegment(false, 41000, dnp3Port, 118, ackPsh, dnp3AppSequence(dnp3Read, 2)))
+	sendInline(e, connSegment(true, 41000, dnp3Port, 517, ackPsh, dnp3AppSequence(dnp3Response, 2)))
+	assertDNP3SessionEstablished(t, e, 41000)
 	inlineHandshake(t, e, 41001, dnp3Port)
 	sendInline(e, connSegment(false, 41001, dnp3Port, 100, ackPsh, dnp3Read))
 	sendInline(e, connSegment(true, 41001, dnp3Port, 500, ackPsh, dnp3Response))
+	assertDNP3SessionEstablished(t, e, 41001)
 	if got := up.blockedAfter(e); len(got) != 0 {
 		t.Fatalf("blocks after the re-polls = %v, want none", got)
 	}
@@ -175,6 +188,28 @@ func TestDNP3ReplyNotEnforcedUnderDefaultDeny(t *testing.T) {
 	}
 	if got := ruleHits(e, "dnp3-read"); got != 3 {
 		t.Fatalf("dnp3-read rule hits = %d, want 3 (the polls only)", got)
+	}
+}
+
+func assertDNP3SessionEstablished(t *testing.T, e *Engine, clientPort uint16) {
+	t.Helper()
+	client, _ := addrPort(net.ParseIP(testClient), clientPort)
+	server, _ := addrPort(net.ParseIP(testServer), dnp3Port)
+	e.sessions.mu.Lock()
+	s, _ := e.sessions.lookupLocked(client, server)
+	established := s != nil && s.state == sessionEstablished
+	e.sessions.mu.Unlock()
+	if !established {
+		t.Fatalf("DNP3 session from client port %d was not established after a paired read/reply", clientPort)
+	}
+	for _, ev := range e.Events().List(0) {
+		if ev.Kind == "ics.session" && ev.Attributes["outcome"] == outcomeAborted {
+			t.Fatalf("DNP3 session from client port %d unexpectedly aborted: %+v", clientPort, ev.Attributes)
+		}
+	}
+	injector := e.sessions.injector.(*session.Fake)
+	if resets := injector.Resets(); len(resets) != 0 {
+		t.Fatalf("DNP3 session from client port %d unexpectedly sent resets: %+v", clientPort, resets)
 	}
 }
 
