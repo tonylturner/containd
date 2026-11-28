@@ -12,11 +12,13 @@ import (
 	"time"
 
 	"github.com/tonylturner/containd/pkg/dp/capture"
+	"github.com/tonylturner/containd/pkg/dp/conntrack"
 	"github.com/tonylturner/containd/pkg/dp/dpi"
 	"github.com/tonylturner/containd/pkg/dp/enforce"
 	"github.com/tonylturner/containd/pkg/dp/events"
 	"github.com/tonylturner/containd/pkg/dp/flow"
 	"github.com/tonylturner/containd/pkg/dp/rules"
+	"github.com/tonylturner/containd/pkg/dp/session"
 )
 
 const (
@@ -208,14 +210,16 @@ func TestReplyEvaluatedWithConnectionOrientation(t *testing.T) {
 func TestPersistentModbusUnderDefaultDeny(t *testing.T) {
 	up := &blockRecorder{}
 	e, err := New(Config{
-		Capture:    capture.Config{Interfaces: []string{"eth0", "eth1"}},
-		Enforce:    EnforceConfig{ClearMark: noPolicyMarks, Enabled: true, Updater: up},
-		DPIEnabled: true,
-		DPIMode:    "enforce",
+		Capture:       capture.Config{Interfaces: []string{"eth0", "eth1"}},
+		Enforce:       EnforceConfig{ClearMark: noPolicyMarks, Enabled: true, Updater: up},
+		DPIEnabled:    true,
+		DPIMode:       "enforce",
+		ResetInjector: &session.Fake{},
 	})
 	if err != nil {
 		t.Fatalf("new engine: %v", err)
 	}
+	e.sessions.ctDelete = func(context.Context, conntrack.DeleteRequest) error { return nil }
 	match := rules.Entry{
 		Sources:      []string{testClient + "/32"},
 		Destinations: []string{testServer + "/32"},

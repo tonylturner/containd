@@ -12,7 +12,9 @@ import (
 	"time"
 
 	"github.com/tonylturner/containd/pkg/dp/capture"
+	"github.com/tonylturner/containd/pkg/dp/conntrack"
 	"github.com/tonylturner/containd/pkg/dp/rules"
+	"github.com/tonylturner/containd/pkg/dp/session"
 )
 
 // syncUpdater records dynamic blocks from the block worker goroutine.
@@ -51,13 +53,15 @@ func (idleCapture) Settler() capture.Settler                     { return nil }
 func modbusDenyEngine(t *testing.T, up *syncUpdater) *Engine {
 	t.Helper()
 	e, err := New(Config{
-		Enforce:    EnforceConfig{ClearMark: noPolicyMarks, Enabled: true, Updater: up},
-		DPIEnabled: true,
-		DPIMode:    "enforce",
+		Enforce:       EnforceConfig{ClearMark: noPolicyMarks, Enabled: true, Updater: up},
+		DPIEnabled:    true,
+		DPIMode:       "enforce",
+		ResetInjector: &session.Fake{},
 	})
 	if err != nil {
 		t.Fatalf("new engine: %v", err)
 	}
+	e.sessions.ctDelete = func(context.Context, conntrack.DeleteRequest) error { return nil }
 	e.capture = idleCapture{}
 	e.LoadRules(rules.Snapshot{
 		Default: rules.ActionAllow,

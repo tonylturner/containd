@@ -50,13 +50,20 @@ func TestPickupResetRefusalIsCountedWithoutEviction(t *testing.T) {
 }
 
 func newResetFlow(t *testing.T, port uint16) *resetFlow {
-	f := &resetFlow{fcFlow: newModeFlow(t, "enforce", port), inj: &session.Fake{}, deletes: make(chan conntrack.DeleteRequest, 8)}
-	f.e.sessions.injector = f.inj
-	f.e.sessions.health.clear(faultInjector)
-	f.e.sessions.ctDelete = func(_ context.Context, req conntrack.DeleteRequest) error {
-		f.deletes <- req
-		return nil
+	return newResetFlowWithDelete(t, port, nil)
+}
+
+func newResetFlowWithDelete(t *testing.T, port uint16, deleteConntrack func(context.Context, conntrack.DeleteRequest) error) *resetFlow {
+	t.Helper()
+	f := &resetFlow{inj: &session.Fake{}, deletes: make(chan conntrack.DeleteRequest, 8)}
+	if deleteConntrack == nil {
+		deleteConntrack = func(_ context.Context, req conntrack.DeleteRequest) error {
+			f.deletes <- req
+			return nil
+		}
 	}
+	e, up := firstCommandEngineWithReset(t, "ok", f.inj, deleteConntrack)
+	f.fcFlow = &fcFlow{t: t, e: e, up: up, port: port, client: 41000, isn: 7000}
 	return f
 }
 

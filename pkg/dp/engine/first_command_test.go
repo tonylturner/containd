@@ -157,20 +157,26 @@ func (u *firstCommandUpdater) BlockFlowTemp(_ context.Context, src, dst net.IP, 
 // firstCommandEngine returns a started enforce engine whose packets carry
 // inline tokens, as NFQUEUE delivers them.
 func firstCommandEngine(t *testing.T, mode string) (*Engine, *firstCommandUpdater) {
+	return firstCommandEngineWithReset(t, mode, &session.Fake{}, nil)
+}
+
+func firstCommandEngineWithReset(t *testing.T, mode string, injector session.Injector, deleteConntrack func(context.Context, conntrack.DeleteRequest) error) (*Engine, *firstCommandUpdater) {
 	t.Helper()
 	up := &firstCommandUpdater{mode: mode, calls: make(chan string, 16), release: make(chan struct{})}
 	e, err := New(Config{
-		Enforce:    EnforceConfig{ClearMark: noPolicyMarks, Enabled: true, Updater: up},
-		DPIEnabled: true,
-		DPIMode:    "enforce",
+		Enforce:       EnforceConfig{ClearMark: noPolicyMarks, Enabled: true, Updater: up},
+		DPIEnabled:    true,
+		DPIMode:       "enforce",
+		ResetInjector: injector,
 	})
 	if err != nil {
 		t.Fatalf("new engine: %v", err)
 	}
 	e.capture = idleCapture{}
-	e.sessions.injector = &session.Fake{}
-	e.sessions.health.clear(faultInjector)
-	e.sessions.ctDelete = func(context.Context, conntrack.DeleteRequest) error { return nil }
+	if deleteConntrack == nil {
+		deleteConntrack = func(context.Context, conntrack.DeleteRequest) error { return nil }
+	}
+	e.sessions.ctDelete = deleteConntrack
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	if err := e.Start(ctx); err != nil {
