@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Advisory `containd-2026-003` revision 4: both images still ship Wolfi
+  ClamAV 1.5.2-r7, so 0.1.45 remains affected when ClamAV-mode HTTP scanning
+  is enabled. The workarounds are unchanged.
+
 ## [0.1.44] - 2026-11-27
 
 ### Breaking
