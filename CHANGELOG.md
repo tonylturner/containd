@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.46] - 2026-12-04
+
+### Fixed
+
+- The `configure` symlink always opens the CLI, even when `CONTAIND_MODE`
+  selects a daemon mode. Extra arguments after `configure` are ignored.
+
+### Security
+
+- Advisory `containd-2026-003` revision 5: both images still ship Wolfi
+  ClamAV 1.5.2-r7, so 0.1.46 remains affected when ClamAV-mode HTTP scanning
+  is enabled. The workarounds are unchanged.
+
 ## [0.1.45] - 2026-12-03
 
 ### Security
@@ -2976,7 +2989,8 @@ these changes.
 - Schedule predicate evaluation is allocation-free.
 - TCP reassembler uses pre-allocated segment buffers.
 
-[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.45...HEAD
+[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.46...HEAD
+[0.1.46]: https://github.com/tonylturner/containd/compare/v0.1.45...v0.1.46
 [0.1.45]: https://github.com/tonylturner/containd/compare/v0.1.44...v0.1.45
 [0.1.44]: https://github.com/tonylturner/containd/compare/v0.1.43...v0.1.44
 [0.1.43]: https://github.com/tonylturner/containd/compare/v0.1.42...v0.1.43
