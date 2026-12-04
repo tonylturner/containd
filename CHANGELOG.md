@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `configure` symlink always opens the CLI, even when `CONTAIND_MODE`
   selects a daemon mode. Extra arguments after `configure` are ignored.
 
+### Security
+
+- Advisory `containd-2026-003` revision 5: both images still ship Wolfi
+  ClamAV 1.5.2-r7, so 0.1.46 remains affected when ClamAV-mode HTTP scanning
+  is enabled. The workarounds are unchanged.
+
 ## [0.1.45] - 2026-12-03
 
 ### Security
