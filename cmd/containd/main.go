@@ -41,19 +41,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	mode := strings.ToLower(strings.TrimSpace(os.Getenv("CONTAIND_MODE")))
-	if len(os.Args) > 1 && strings.TrimSpace(os.Args[1]) != "" {
-		mode = strings.ToLower(strings.TrimSpace(os.Args[1]))
-	}
-	// When invoked via the "configure" symlink, enter CLI mode automatically.
-	if mode == "" {
-		base := filepath.Base(os.Args[0])
-		if base == "configure" {
-			mode = "cli"
-		} else {
-			mode = "all"
-		}
-	}
+	mode := resolveMode(os.Args, os.Getenv("CONTAIND_MODE"))
 
 	var reservation *mgmtpath.Reservation
 	if mode == "all" || mode == "mgmt" || mode == "engine" {

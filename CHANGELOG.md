@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The `configure` symlink always opens the CLI, even when `CONTAIND_MODE`
+  selects a daemon mode. Extra arguments after `configure` are ignored.
+
 ## [0.1.45] - 2026-12-03
 
 ### Security
