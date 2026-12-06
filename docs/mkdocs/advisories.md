@@ -11,7 +11,7 @@ artifacts.
 | --- | --- | --- | --- |
 | [containd-2026-001](https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-001.json) | Inherited Debian 12 CVEs in the v0.1.16 management image | HIGH | v0.1.17 (Wolfi migration) or later |
 | [containd-2026-002](https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-002.json) | Forged audit actors and source provenance through untrusted X-User and X-Source headers | LOW (X-User CVSS 3.1: 2.7; X-Source not scored) | v0.1.42 (X-User); v0.1.43 (X-Source) |
-| [containd-2026-003](https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-003.json) | Seven bundled ClamAV parser vulnerabilities exposed by HTTP antivirus scanning | HIGH (Cisco CNA CVSS 3.1: 7.5) | None available; workarounds below |
+| [containd-2026-003](https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-003.json) | Seventeen bundled ClamAV vulnerabilities exposed by HTTP antivirus scanning | HIGH overall (original seven: Cisco CNA CVSS 3.1: 7.5; additions: nine HIGH and one MEDIUM in Trivy) | None available; workarounds below |
 | [containd-2026-004](https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-004.json) | Uninspected Modbus and DNP3 traffic bypasses enforce-mode predicates | HIGH (CVSS 3.1: 7.5) | v0.1.44 |
 
 Use the advisory JSON for affected products/versions, remediation, references,
@@ -39,19 +39,31 @@ supported engine-only service does not register the management API, although
 its executable also supports management modes.
 
 Advisory 003 covers the evidenced management releases 0.1.17–0.1.23 and
-0.1.25–0.1.46, and engine releases 0.1.35–0.1.46, for all seven CVEs.
-Management 0.1.16 is affected by five; its ClamAV 1.4.3 lacks the vulnerable
-1.5-only ZIP code for CVE-2026-20337/20338. No claim is made for releases without
+0.1.25–0.1.46, and engine releases 0.1.35–0.1.46, for all seventeen CVEs.
+Management 0.1.16 is affected by five of the original seven; its ClamAV 1.4.3
+lacks the vulnerable 1.5-only ZIP code for CVE-2026-20337/20338. The ten additions
+are not assessed for that Debian release. No claim is made for releases without
 package evidence, unpublished releases or inventories without ClamAV.
 The 0.1.46 scope follows the release package configuration and the Wolfi
-package indexes checked on 2026-12-04; both images still install ClamAV 1.5.2-r7.
+package indexes checked on 2026-12-06; both images still install ClamAV 1.5.2-r7.
+Revision 6 adds nine HIGH findings in URL processing, CHM scanning, PE/Yoda's
+Crypter unpacking, InstallShield parsing, OLE2 parsing, CHM LZX decoding,
+UPX unpacking and XAR GZIP parsing. It also includes MEDIUM CVE-2026-76422
+(debug logging value handling), which requires debug logging enabled.
+Like the original seven, these additions include all CVEs for the corresponding
+Wolfi secdb fix, not just those above the scheduled scan's severity threshold.
 In **System > Services > Antivirus**, clear **Scan HTTP uploads** and
 **Scan HTTP downloads**, or disable **Enable AV/ICAP scanning**; save the
 candidate and commit it. Alternatively use **Remote scanner (ICAP)** with an
 independently maintained backend. Disabling inspection removes that protection.
-No fixed containd release is available as of 2026-12-04; upstream fixes are
-ClamAV 1.5.4/1.4.6, and a fixed image follows once Wolfi publishes the updated
-1.5 package. See [AV settings](services.md#av) and the advisory for exact scope.
+No fixed containd image is available as of 2026-12-06. Wolfi secdb lists
+1.5.5-r0 as fixed for the ten new CVEs, but the x86_64 and aarch64 package
+indexes publish only through 1.5.2-r7. The original seven have upstream
+fixes in ClamAV 1.5.4 (and 1.4.6 for the five affecting that line);
+fixing the complete advisory requires the updated package and a new image.
+The scheduled published-image scan continues to report the HIGH findings and
+stays failing until a fixed image ships. Known-affected triage does not suppress
+them. See [AV settings](services.md#av) and the advisory for exact scope.
 
 Advisory 004 covers the combined management appliance and standalone engine
 from 0.1.37 through 0.1.43. With DPI or the relevant decoder off, or an
@@ -103,14 +115,17 @@ releases. The ClamAV assessment covers 0.1.42 through 0.1.46. The Go assessments
 cover 0.1.42; 0.1.43 updates those dependencies, and its scan does not report
 them:
 
-- Seven ClamAV parser CVEs (CVE-2026-20337, -20338, -20339, -20345, -20346,
-  -20347 and -20348) are `known_affected` when ClamAV-mode HTTP upload/download
-  scanning is enabled. Both images ship the package; the standalone engine owns
+- Seventeen ClamAV CVEs (CVE-2026-20337, -20338, -20339, -20345, -20346,
+  -20347, -20348, -76411, -76414, -76415, -76416, -76417, -76421, -76422,
+  -76430, -76515 and -76516) are `known_affected` when ClamAV-mode HTTP
+  upload/download scanning is enabled; -76422 additionally requires debug
+  logging enabled. Both images ship the package; the standalone engine owns
   clamd and the HTTP scanning gate, just as the engine in the combined appliance
   does. Disable ClamAV-mode HTTP scanning or use an independently maintained
   ICAP backend until a fixed image is available. Disabling scanning removes
-  that inspection protection. On 2026-12-04 the Wolfi security database lists
-  1.5.4-r2 as fixed, but neither architecture's package index publishes it.
+  that inspection protection. On 2026-12-06 the Wolfi security database lists
+  1.5.4-r2 for the original seven and 1.5.5-r0 for the ten additions, but
+  neither architecture's package index publishes beyond 1.5.2-r7.
 - GHSA-w67g-5rqw-f597 is `known_not_affected`: the shared binary uses WebSockets
   only as a server, and v1.5.1 uses cryptographic randomness for client masks.
 - CVE-2026-78661 and CVE-2026-97045 are `known_not_affected`: a transitive

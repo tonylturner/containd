@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Advisory `containd-2026-003` revision 6 adds ten ClamAV CVEs fixed in
+  Wolfi secdb by 1.5.5-r0: nine HIGH parser findings and MEDIUM
+  CVE-2026-76422, which requires debug logging enabled. The advisory now
+  covers seventeen CVEs; affected release ranges and workarounds are unchanged.
+  No fixed containd image is available: as checked on 2026-12-06, both
+  architecture package indexes publish only through 1.5.2-r7. The scheduled
+  published-image scan continues to report the HIGH findings and stays failing
+  until a fixed image ships; known-affected triage does not suppress them.
+
 ## [0.1.46] - 2026-12-04
 
 ### Fixed
