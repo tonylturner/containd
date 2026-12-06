@@ -61,9 +61,12 @@ No fixed containd image is available as of 2026-12-06. Wolfi secdb lists
 indexes publish only through 1.5.2-r7. The original seven have upstream
 fixes in ClamAV 1.5.4 (and 1.4.6 for the five affecting that line);
 fixing the complete advisory requires the updated package and a new image.
-The scheduled published-image scan continues to report the HIGH findings and
-stays failing until a fixed image ships. Known-affected triage does not suppress
-them. See [AV settings](services.md#av) and the advisory for exact scope.
+The image scan gate accepts these known-affected findings with no fix available
+within the triage range 0.1.42–0.1.46. Acceptance expires at `before: "0.1.47-0"`,
+so 0.1.47 and its prereleases are not covered unless triage is deliberately
+extended. The VEX still marks the findings `known_affected`, not fixed or
+unaffected. Wolfi package availability is checked daily for a fix.
+See [AV settings](services.md#av) and the advisory for exact scope.
 
 Advisory 004 covers the combined management appliance and standalone engine
 from 0.1.37 through 0.1.43. With DPI or the relevant decoder off, or an
@@ -97,9 +100,14 @@ advisory for scope, version evidence and CVSS rationale.
 
 Release VEX combines every scan finding with applicable vendor triage. Untriaged
 findings remain `under_investigation`; this does not mean safe or suppressed.
-`known_affected` entries include remediation guidance. Only justified
-`known_not_affected` vendor statements suppress scanner findings, scoped to a
-product and release range. CI and release warn when the versioned changelog has
+`known_affected` entries include remediation guidance. Justified
+`known_not_affected` vendor statements and `known_affected` statements with a
+`none_available` remediation suppress scanner findings, scoped to a product and
+release range. The latter are explicitly accepted as known affected with no fix
+available, naming the advisory where one exists. The exclusive `before` bound
+expires the acceptance. `fixed`, `under_investigation` and known-affected
+statements without `none_available` are not suppressed.
+CI and release warn when the versioned changelog has
 `### Security` without an advisory marking that version fixed. This warning
 appears in GitHub annotations and the step summary but does not block publication.
 Malformed inputs still fail.

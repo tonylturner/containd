@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from common import assert_filename, csaf_filename, includes, load_triage, version_key, write_csaf
 from generate import generate
 from ignore import ignorefile
@@ -77,16 +78,61 @@ class GeneratorTest(unittest.TestCase):
         for status in ('known_not_affected', 'known_affected', 'fixed', 'under_investigation'):
             with self.subTest(status=status):
                 s = statement(status)
-                if status == 'known_affected':
-                    s['remediations'] = [{'category': 'none_available', 'details': 'Investigation continues.'}]
+                s['remediations'] = [{'category': 'none_available', 'details': 'Investigation continues.'}]
                 doc, summary = self.run_generator(self.load([s]))
                 v = doc['vulnerabilities'][0]
                 self.assertIn('containd-0.1.42', v['product_status'][status])
                 self.assertIn('containd-engine-0.1.42', v['product_status']['under_investigation'])
-                self.assertEqual(bool(ignorefile([s], 'containd', VERSION)['vulnerabilities']), status == 'known_not_affected')
+                self.assertEqual(bool(ignorefile([s], 'containd', VERSION)['vulnerabilities']),
+                                 status in ('known_not_affected', 'known_affected'))
                 self.assertFalse(ignorefile([s], 'containd-engine', VERSION)['vulnerabilities'])
                 if status in ('known_affected', 'under_investigation'):
                     self.assertIn(f'— {status}', summary)
+
+    def test_known_affected_acceptance_requires_none_available(self):
+        s = statement('known_affected')
+        for category in ('vendor_fix', 'workaround', 'mitigation', 'no_fix_planned'):
+            s['remediations'] = [{'category': category, 'details': 'Fixture remediation.'}]
+            with self.subTest(category=category):
+                self.assertFalse(ignorefile(self.load([s]), 'containd', VERSION)['vulnerabilities'])
+        s.pop('remediations')
+        self.assertFalse(ignorefile([s], 'containd', VERSION)['vulnerabilities'])
+        s['remediations'] = [{'category': 'workaround', 'details': 'Disable the fixture.'},
+                             {'category': 'none_available', 'details': 'No fixture fix.'}]
+        with patch('ignore.CONFIG', self.root):
+            result = ignorefile(self.load([s]), 'containd', VERSION)
+            self.assertEqual(result, {'vulnerabilities': [
+                {'id': CVE, 'statement': 'Accepted as known affected with no fix available. ' + s['details']}]})
+            advisories = self.root / 'advisories'
+            advisories.mkdir()
+            advisory = {'document': {'tracking': {'id': 'example-advisory'}},
+                        'vulnerabilities': [{'cve': CVE}]}
+            (advisories / 'example-advisory.json').write_text(json.dumps(advisory))
+            result = ignorefile([s], 'containd', VERSION)
+            self.assertIn('Advisory: example-advisory.', result['vulnerabilities'][0]['statement'])
+            for version in ('0.1.41', '0.1.42-rc.1', '0.1.43'):
+                with self.subTest(version=version):
+                    self.assertFalse(ignorefile([s], 'containd', version)['vulnerabilities'])
+            s['version_range']['before'] = '0.1.43-0'
+            self.assertFalse(ignorefile([s], 'containd', '0.1.43-0')['vulnerabilities'])
+            self.assertFalse(ignorefile([s], 'containd', '0.1.43-rc.1')['vulnerabilities'])
+            self.assertFalse(ignorefile([s], 'containd-engine', VERSION)['vulnerabilities'])
+            doc, _ = self.run_generator(self.load([s]))
+            self.assertIn('containd-0.1.42', doc['vulnerabilities'][0]['product_status']['known_affected'])
+
+    def test_known_affected_non_cve_advisory_reference(self):
+        s = statement('known_affected')
+        del s['cve']
+        s['ids'] = [{'system_name': 'GHSA', 'text': 'GHSA-w67g-5rqw-f597'}]
+        s['remediations'] = [{'category': 'none_available', 'details': 'No fixture fix.'}]
+        advisory = {'document': {'tracking': {'id': 'example-advisory'}},
+                    'vulnerabilities': [{'ids': [{'system_name': 'Go', 'text': 'GO-2026-5932'}] + s['ids']}]}
+        (self.root / 'advisories').mkdir()
+        (self.root / 'advisories/example-advisory.json').write_text(json.dumps(advisory))
+        with patch('ignore.CONFIG', self.root):
+            finding, = ignorefile(self.load([s]), 'containd', VERSION)['vulnerabilities']
+        self.assertEqual(finding['id'], s['ids'][0]['text'])
+        self.assertIn('Advisory: example-advisory.', finding['statement'])
 
     def test_triage_without_hit_and_empty_document(self):
         self.empty_scans()

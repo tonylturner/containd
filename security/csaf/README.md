@@ -47,10 +47,16 @@ supported by the assessment, not hypothetical future versions. The initial real
 assessments cover only 0.1.42 (`introduced: "0.1.42"`, `before: "0.1.43-0"`).
 The `-0` upper bound excludes all next-patch prereleases as well.
 
-Only `known_not_affected` statements suppress scanner findings. A finding in a
-purportedly `fixed` release is not silently ignored. `scripts/csaf/ignore.py`
+Justified `known_not_affected` statements and `known_affected` statements with a
+`none_available` remediation suppress scanner findings. Both require a matching
+product and release range. The exclusive `before` bound expires the acceptance;
+extending it requires a deliberate triage update. `scripts/csaf/ignore.py`
 renders Trivy's YAML ignorefile (JSON is valid YAML), selecting one product and
-release version. Unresolved statements are never scanner suppressions.
+release version. Known-affected suppression text explicitly accepts the finding
+with no fix available and names matching source advisories by exact vulnerability
+identifier. The CSAF/VEX output still marks it `known_affected`.
+`under_investigation`, purportedly `fixed` findings and known-affected statements
+without `none_available` are never scanner suppressions.
 
 ## Advisory authoring and validation
 

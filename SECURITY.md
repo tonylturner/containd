@@ -125,10 +125,16 @@ Published advisories:
 
 - [containd-2026-001](security/csaf/advisories/containd-2026-001.json): inherited Debian package vulnerabilities in management 0.1.16.
 - [containd-2026-002](security/csaf/advisories/containd-2026-002.json): X-User actor spoofing in management lab/static-token sessions, fixed in 0.1.42, and X-Source audit source forgery, fixed in 0.1.43.
-- [containd-2026-003](security/csaf/advisories/containd-2026-003.json): seventeen bundled ClamAV vulnerabilities affecting evidenced management and engine releases through 0.1.46; no fixed containd image yet, with HTTP scanning and ICAP workarounds. As checked on 2026-12-06, Wolfi secdb lists 1.5.5-r0 for the new CVEs, but both architecture indexes publish only through 1.5.2-r7. The scheduled scan continues to report the HIGH findings until a fixed image ships.
+- [containd-2026-003](security/csaf/advisories/containd-2026-003.json): seventeen bundled ClamAV vulnerabilities affecting evidenced management and engine releases through 0.1.46; no fixed containd image yet, with HTTP scanning and ICAP workarounds. As checked on 2026-12-06, Wolfi secdb lists 1.5.5-r0 for the new CVEs, but both architecture indexes publish only through 1.5.2-r7. The image scan gate accepts these known-affected findings with no fix available only within the triage release range (0.1.42–0.1.46); the VEX still marks them `known_affected`. Wolfi package availability is checked daily for a fix.
 - [containd-2026-004](security/csaf/advisories/containd-2026-004.json): enforce-mode ICS rules admitted traffic without inspection when DPI or a decoder was off, or a DPI exclusion covered the flow, in releases 0.1.37 through 0.1.43; fixed in 0.1.44.
 
 Each release attaches generated provider metadata, published advisories and, when there are findings or applicable vendor statements, a digest-bound VEX document in `csaf-documents.tgz`. Untriaged scan findings remain `under_investigation`; that status is not a suppression. The directory is deployed to GitHub Pages when advisories merge to main and after each release; release archives remain the historical download source. See the [CSAF index](security/csaf/README.md) for discovery and publication details.
+
+Scanner suppressions are product- and release-range-scoped vendor decisions:
+justified `known_not_affected` statements, or `known_affected` statements with a
+`none_available` remediation. The latter accepts risk, not absence of a
+vulnerability or a fix. The exclusive `before` bound expires the acceptance;
+`fixed`, `under_investigation` and other known-affected findings are not suppressed.
 
 The presence of CVEs is not treated as a failure by itself. The project cares more about root-cause reduction, clarity, and remediation quality than raw counts.
 

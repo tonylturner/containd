@@ -14,9 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CVE-2026-76422, which requires debug logging enabled. The advisory now
   covers seventeen CVEs; affected release ranges and workarounds are unchanged.
   No fixed containd image is available: as checked on 2026-12-06, both
-  architecture package indexes publish only through 1.5.2-r7. The scheduled
-  published-image scan continues to report the HIGH findings and stays failing
-  until a fixed image ships; known-affected triage does not suppress them.
+  architecture package indexes publish only through 1.5.2-r7. The image scan
+  gate now accepts product- and release-scoped `known_affected` findings with
+  a `none_available` remediation, explicitly naming the advisory where present.
+  ClamAV acceptance covers 0.1.42–0.1.46 and expires at `0.1.47-0` unless
+  deliberately extended; CSAF/VEX still reports `known_affected`.
+  Wolfi package availability is checked daily for a fix.
 
 ## [0.1.46] - 2026-12-04
 
