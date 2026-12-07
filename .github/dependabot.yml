@@ -6,3 +6,5 @@ updates:
       interval: weekly
     allow:
       - dependency-name: cgr.dev/chainguard/wolfi-base
+    cooldown:
+      default-days: 7
