@@ -42,16 +42,16 @@ RUN mkdir -p /data/tls /data/ssh /data/logs /data/services /data/config-backups 
 # Wolfi is glibc-based, actively patched, and has lower CVE surface than Debian.
 # All embedded services are installed via apk. Envoy is from the upstream image
 # because the Wolfi envoy packages are Datawire/Cilium forks, not stock upstream.
-# Pin digest for reproducibility; bump periodically for security patches.
-# CI and release builds skip the layer cache for the envoy-deps and runtime
-# stages (no-cache-filters), so every published image installs current Wolfi
-# packages instead of reusing an older package layer.
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:360896efb0753a5701c48f860e17130c205eae5a264797aa3e7ea126ee2923a7 AS envoy-deps
+# The digest pins installed base packages; update it for their security patches.
+# CI and release builds skip the envoy-deps and runtime layer caches
+# (no-cache-filters) to refresh packages added on top of that base.
+# Installed base packages move only with a digest bump, not apk add.
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS envoy-deps
 RUN apk update && apk add --no-cache libstdc++
 
 FROM envoyproxy/envoy:v1.31.2 AS envoy-src
 
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:360896efb0753a5701c48f860e17130c205eae5a264797aa3e7ea126ee2923a7 AS runtime
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS runtime
 
 # Install runtime packages: embedded services + troubleshooting tools.
 # NTP: chrony replaces openntpd (not available in Wolfi).
@@ -71,8 +71,8 @@ RUN apk update && apk add --no-cache \
       tini \
       unbound \
     && rm -rf /var/cache/apk/* \
-    && addgroup -S chrony 2>/dev/null || true \
-    && adduser -S -G chrony -s /sbin/nologin chrony 2>/dev/null || true \
+    && (addgroup -S chrony 2>/dev/null || true) \
+    && (adduser -S -G chrony -s /sbin/nologin chrony 2>/dev/null || true) \
     && mkdir -p /var/lib/chrony /var/log/chrony \
     && chown chrony:chrony /var/lib/chrony /var/log/chrony
 

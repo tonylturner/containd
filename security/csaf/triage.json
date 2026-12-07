@@ -83,7 +83,7 @@
       ],
       "version_range": {
         "introduced": "0.1.42",
-        "before": "0.1.47-0"
+        "before": "0.1.48-0"
       },
       "when": "scan",
       "status": "known_affected",
@@ -96,7 +96,7 @@
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available for this finding. As checked on 2026-12-04, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed, but the x86_64 and aarch64 package indexes publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
+          "details": "No fixed containd image is available for this finding. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
           "url": "https://packages.wolfi.dev/os/security.json"
         }
       ]
@@ -109,7 +109,7 @@
       ],
       "version_range": {
         "introduced": "0.1.42",
-        "before": "0.1.47-0"
+        "before": "0.1.48-0"
       },
       "when": "scan",
       "status": "known_affected",
@@ -122,7 +122,7 @@
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available for this finding. As checked on 2026-12-04, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed, but the x86_64 and aarch64 package indexes publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
+          "details": "No fixed containd image is available for this finding. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
           "url": "https://packages.wolfi.dev/os/security.json"
         }
       ]
@@ -135,7 +135,7 @@
       ],
       "version_range": {
         "introduced": "0.1.42",
-        "before": "0.1.47-0"
+        "before": "0.1.48-0"
       },
       "when": "scan",
       "status": "known_affected",
@@ -148,7 +148,7 @@
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available for this finding. As checked on 2026-12-04, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed, but the x86_64 and aarch64 package indexes publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
+          "details": "No fixed containd image is available for this finding. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
           "url": "https://packages.wolfi.dev/os/security.json"
         }
       ]
@@ -161,7 +161,7 @@
       ],
       "version_range": {
         "introduced": "0.1.42",
-        "before": "0.1.47-0"
+        "before": "0.1.48-0"
       },
       "when": "scan",
       "status": "known_affected",
@@ -174,7 +174,7 @@
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available for this finding. As checked on 2026-12-04, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed, but the x86_64 and aarch64 package indexes publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
+          "details": "No fixed containd image is available for this finding. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
           "url": "https://packages.wolfi.dev/os/security.json"
         }
       ]
@@ -187,7 +187,7 @@
       ],
       "version_range": {
         "introduced": "0.1.42",
-        "before": "0.1.47-0"
+        "before": "0.1.48-0"
       },
       "when": "scan",
       "status": "known_affected",
@@ -200,7 +200,7 @@
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available for this finding. As checked on 2026-12-04, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed, but the x86_64 and aarch64 package indexes publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
+          "details": "No fixed containd image is available for this finding. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
           "url": "https://packages.wolfi.dev/os/security.json"
         }
       ]
@@ -213,7 +213,7 @@
       ],
       "version_range": {
         "introduced": "0.1.42",
-        "before": "0.1.47-0"
+        "before": "0.1.48-0"
       },
       "when": "scan",
       "status": "known_affected",
@@ -226,7 +226,7 @@
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available for this finding. As checked on 2026-12-04, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed, but the x86_64 and aarch64 package indexes publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
+          "details": "No fixed containd image is available for this finding. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
           "url": "https://packages.wolfi.dev/os/security.json"
         }
       ]
@@ -239,7 +239,7 @@
       ],
       "version_range": {
         "introduced": "0.1.42",
-        "before": "0.1.47-0"
+        "before": "0.1.48-0"
       },
       "when": "scan",
       "status": "known_affected",
@@ -252,7 +252,267 @@
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available for this finding. As checked on 2026-12-04, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed, but the x86_64 and aarch64 package indexes publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
+          "details": "No fixed containd image is available for this finding. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76411",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in URL processing (secdb fixed version 1.5.5-r0). Improper memory allocation during URL processing in phishcheck can terminate the scanning process. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected URL processing functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76414",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in CHM file scanning (secdb fixed version 1.5.5-r0). A logic error while scanning CHM files and following internal file pointers can cause an infinite loop and denial of service. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected CHM file scanning functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76415",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in PE Yoda’s Crypter unpacking (secdb fixed version 1.5.5-r0). Missing checks for negative values while unpacking a PE file can terminate the scanning process. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected PE Yoda’s Crypter unpacking functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76416",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in InstallShield parsing (secdb fixed version 1.5.5-r0). Incomplete error checking while scanning an InstallShield file can cause an infinite loop and denial of service. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected InstallShield parsing functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76417",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in OLE2 parsing (secdb fixed version 1.5.5-r0). A logic error while parsing a crafted Microsoft Compound File Binary (CFB) file can allocate all available memory and terminate the scanning process. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected OLE2 parsing functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76421",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in CHM LZX decoding (secdb fixed version 1.5.5-r0). Improper boundary checks in the CHM LZX decoder may cause a buffer overflow and terminate the scanning process. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected CHM LZX decoding functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76422",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in debug logging (secdb fixed version 1.5.5-r0). Improper handling of logging values can terminate the scanning process when a crafted file is scanned with debug logging enabled. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected debug logging functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser. Exploitation additionally requires ClamAV debug logging enabled; this is not a claim that the default configuration enables it.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76430",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in UPX unpacking (secdb fixed version 1.5.5-r0). Improper length checks while unpacking UPX files may cause an out-of-bounds read of heap memory and terminate the decode process. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected UPX unpacking functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76515",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in OLE2 parsing (secdb fixed version 1.5.5-r0). Inefficient parsing of a crafted CFB file can exceed MaxScanTime and effectively put the OLE2 parser into an infinite loop, causing denial of service. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected OLE2 parsing functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "url": "https://packages.wolfi.dev/os/security.json"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76516",
+      "products": [
+        "containd",
+        "containd-engine"
+      ],
+      "version_range": {
+        "introduced": "0.1.42",
+        "before": "0.1.48-0"
+      },
+      "when": "scan",
+      "status": "known_affected",
+      "details": "Wolfi clamav-1.5 1.5.2-r7 is affected in XAR GZIP parsing (secdb fixed version 1.5.5-r0). Inefficient parsing of a crafted XAR GZIP file can exceed MaxFileSize and potentially cause an infinite loop and denial of service. Both release images contain this package. The management image defaults to combined mode; the standalone engine also runs the AV owner, supervises clamd/FreshClam and serves the HTTP scanning gate (pkg/app/engine/engine.go). With AV enabled in ClamAV mode and HTTP upload or download scanning enabled, complete HTTP bodies reach clamd via INSTREAM (pkg/dp/httpgate/transaction.go, response.go; pkg/cp/services/av_scan.go and clamav.go).",
+      "threat": "Adversary-controlled HTTP upload/download bodies can reach the affected XAR GZIP parsing functionality when ClamAV-mode HTTP scanning is enabled. Engine-only deployment does not remove this exposure: the engine owns both the gate and clamd. AV disabled or ICAP mode does not send these HTTP objects to the local ClamAV parser.",
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Disable ClamAV-mode HTTP upload and download scanning (or disable AV), or use ICAP mode with an independently maintained scanner, until a fixed containd image ships. Disabling scanning removes this inspection protection; assess the resulting policy exposure."
+        },
+        {
+          "category": "none_available",
+          "details": "No fixed containd image is available. As checked on 2026-12-07, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "url": "https://packages.wolfi.dev/os/security.json"
         }
       ]

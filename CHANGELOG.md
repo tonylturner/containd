@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.47] - 2026-12-07
+
+### Security
+
+- Update the pinned Wolfi base to refresh installed base packages. Releases
+  0.1.45 and 0.1.46 shipped openssl-4.0-libcrypto and openssl-4.0-libssl
+  4.0.3-r8 despite the 0.1.45 entry below; both 0.1.47 images ship those
+  libraries at 4.0.4-r0, fixing CVE-2026-107494 and CVE-2026-124709. The rendered
+  reverse-proxy configuration does not enable QUIC or HTTP/3. Weekly
+  Dependabot PRs track the pinned base; uncached package installation refreshes
+  packages added on top, not packages already pinned in the base.
+- Update Trivy to 0.77.0 across CI, release and local verification. It now
+  reports Wolfi subpackages missed by the previous scanner. Native local
+  filesystem scans require that same Trivy version.
+- Advisory `containd-2026-003` revision 6 adds ten ClamAV CVEs fixed in
+  Wolfi secdb by 1.5.5-r0: nine HIGH parser findings and MEDIUM
+  CVE-2026-76422, which requires debug logging enabled. The advisory now
+  covers seventeen CVEs; affected release ranges now extend through 0.1.47,
+  including 0.1.46, with unchanged workarounds.
+  No fixed containd image is available: as checked on 2026-12-07, the x86_64
+  and aarch64 indexes at apk.cgr.dev/chainguard (the image repository) and
+  packages.wolfi.dev/os publish only through 1.5.2-r7. The image scan
+  gate now accepts product- and release-scoped `known_affected` findings with
+  a `none_available` remediation, explicitly naming the advisory where present.
+  ClamAV acceptance covers 0.1.42–0.1.47 and expires at `0.1.48-0` unless
+  deliberately extended; CSAF/VEX still reports `known_affected`.
+  Wolfi package availability is checked daily for a fix.
+
 ## [0.1.46] - 2026-12-04
 
 ### Fixed
@@ -2989,7 +3017,8 @@ these changes.
 - Schedule predicate evaluation is allocation-free.
 - TCP reassembler uses pre-allocated segment buffers.
 
-[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.46...HEAD
+[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.47...HEAD
+[0.1.47]: https://github.com/tonylturner/containd/compare/v0.1.46...v0.1.47
 [0.1.46]: https://github.com/tonylturner/containd/compare/v0.1.45...v0.1.46
 [0.1.45]: https://github.com/tonylturner/containd/compare/v0.1.44...v0.1.45
 [0.1.44]: https://github.com/tonylturner/containd/compare/v0.1.43...v0.1.44

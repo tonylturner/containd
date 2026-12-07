@@ -104,8 +104,13 @@ the images, subject to the same CI gate. See
 [Update Policy](docs/mkdocs/update-policy.md#when-latest-moves).
 
 Release vulnerability statements and scanner suppressions share
-`security/csaf/triage.json`. Only justified `known_not_affected` statements suppress
-findings, scoped to the product and release range. Every untriaged release-image
+`security/csaf/triage.json`. Justified `known_not_affected` statements and
+`known_affected` statements with a `none_available` remediation suppress findings,
+scoped to the same product and release range. The exclusive `before` bound
+expires acceptance; `fixed`, `under_investigation` and known-affected statements
+without `none_available` do not suppress findings. Acceptance text names source
+advisories where present; the CSAF/VEX status stays `known_affected`.
+Every untriaged release-image
 finding is emitted as `under_investigation` in the release VEX.
 Package statements use `when: "scan"` and apply only to platforms reporting the
 exact identifier; `when: "always"` also emits a vendor statement without a scan

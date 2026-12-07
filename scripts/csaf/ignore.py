@@ -1,19 +1,44 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Render a Trivy YAML ignorefile from justified, release-scoped vendor triage."""
+"""Render a Trivy YAML ignorefile from release-scoped vendor triage."""
 import argparse
-from common import CONFIG, PRODUCTS, includes, load_triage, statement_id, version_key, write_json
+from common import CONFIG, PRODUCTS, includes, load_triage, read_json, statement_id, version_key, write_json
+
+
+def advisory_ids():
+    identifiers = {}
+    for path in sorted((CONFIG / 'advisories').glob('*.json')):
+        doc = read_json(path)
+        for vulnerability in doc.get('vulnerabilities', []):
+            names = [entry['text'] for entry in vulnerability.get('ids', [])]
+            if 'cve' in vulnerability:
+                names.append(vulnerability['cve'])
+            for name in names:
+                identifiers.setdefault(name, set()).add(doc['document']['tracking']['id'])
+    return identifiers
 
 
 def ignorefile(statements, product, version):
     version_key(version)
     if product not in PRODUCTS:
         raise ValueError(f'Unknown product: {product}')
-    # JSON is YAML 1.2. Do not suppress unresolved or purportedly fixed findings.
-    return {'vulnerabilities': [
-        {'id': statement_id(s), 'statement': s['details']}
-        for s in sorted(statements, key=statement_id)
-        if product in s['products'] and includes(s, version) and s['status'] == 'known_not_affected'
-    ]}
+    scoped = sorted((s for s in statements if product in s['products'] and includes(s, version)),
+                    key=statement_id)
+    accepted = {statement_id(s) for s in scoped if s['status'] == 'known_affected' and
+                any(r['category'] == 'none_available' for r in s.get('remediations', []))}
+    references = advisory_ids() if accepted else {}
+    findings = []
+    for s in scoped:
+        details = s['details']
+        if statement_id(s) in accepted:
+            details = 'Accepted as known affected with no fix available. ' + details
+            advisories = sorted(references.get(statement_id(s), []))
+            if advisories:
+                details += ' Advisory: ' + ', '.join(advisories) + '.'
+        elif s['status'] != 'known_not_affected':
+            continue
+        findings.append({'id': statement_id(s), 'statement': details})
+    # JSON is YAML 1.2. The VEX status is independent of this gate acceptance.
+    return {'vulnerabilities': findings}
 
 
 def main():

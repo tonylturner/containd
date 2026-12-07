@@ -123,7 +123,7 @@ backup, deployment, and post-update checks.
 
 ## Vulnerability Scanning
 
-The CI Trivy job scans the built management image (`containd/containd:ci`) with `--severity HIGH,CRITICAL --exit-code 1` and a YAML ignorefile generated from `security/csaf/triage.json` for the management product and `VERSION`. Only justified `known_not_affected` vendor statements suppress findings. Unsuppressed findings fail that job. This does not assert that both images or every workflow run are scanned, nor that a passing scan proves an absence of vulnerabilities.
+The CI Trivy job scans the built management image (`containd/containd:ci`) with `--severity HIGH,CRITICAL --exit-code 1` and a YAML ignorefile generated from `security/csaf/triage.json` for the management product and `VERSION`. Suppressions cover justified `known_not_affected` vendor statements and `known_affected` statements with a `none_available` remediation, within the same product and release range. Known-affected acceptance expires at the exclusive `before` bound and does not change the VEX status; `fixed`, `under_investigation` and known-affected statements without `none_available` do not suppress findings. Unsuppressed findings fail that job. This does not assert that both images or every workflow run are scanned, nor that a passing scan proves an absence of vulnerabilities.
 
 The [scheduled image scan](#scheduled-checks-of-published-images) covers both published images.
 

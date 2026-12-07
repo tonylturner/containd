@@ -46,7 +46,7 @@ esac
 repository="${GITHUB_REPOSITORY:-tonylturner/containd}"
 images=("ghcr.io/$repository" "ghcr.io/$repository-engine")
 cosign_image="ghcr.io/sigstore/cosign/cosign:v2.6.1"
-trivy_image="ghcr.io/aquasecurity/trivy:0.62.1"
+trivy_image="ghcr.io/aquasecurity/trivy:0.77.0"
 issuer="https://token.actions.githubusercontent.com"
 workflow="https://github.com/$repository/.github/workflows/release.yml"
 stable_tag='v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
