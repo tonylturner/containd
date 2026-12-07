@@ -39,13 +39,15 @@ supported engine-only service does not register the management API, although
 its executable also supports management modes.
 
 Advisory 003 covers the evidenced management releases 0.1.17–0.1.23 and
-0.1.25–0.1.46, and engine releases 0.1.35–0.1.46, for all seventeen CVEs.
+0.1.25–0.1.47, and engine releases 0.1.35–0.1.47, for all seventeen CVEs.
 Management 0.1.16 is affected by five of the original seven; its ClamAV 1.4.3
 lacks the vulnerable 1.5-only ZIP code for CVE-2026-20337/20338. The ten additions
 are not assessed for that Debian release. No claim is made for releases without
 package evidence, unpublished releases or inventories without ClamAV.
-The 0.1.46 scope follows the release package configuration and the Wolfi
-package indexes checked on 2026-12-06; both images still install ClamAV 1.5.2-r7.
+The 0.1.47 scope follows the release package configuration and the Wolfi
+package indexes at `apk.cgr.dev/chainguard` (the image repository) and
+`packages.wolfi.dev/os`, checked on 2026-12-07; both images still install
+ClamAV 1.5.2-r7.
 Revision 6 adds nine HIGH findings in URL processing, CHM scanning, PE/Yoda's
 Crypter unpacking, InstallShield parsing, OLE2 parsing, CHM LZX decoding,
 UPX unpacking and XAR GZIP parsing. It also includes MEDIUM CVE-2026-76422
@@ -56,14 +58,14 @@ In **System > Services > Antivirus**, clear **Scan HTTP uploads** and
 **Scan HTTP downloads**, or disable **Enable AV/ICAP scanning**; save the
 candidate and commit it. Alternatively use **Remote scanner (ICAP)** with an
 independently maintained backend. Disabling inspection removes that protection.
-No fixed containd image is available as of 2026-12-06. Wolfi secdb lists
+No fixed containd image is available as of 2026-12-07. Wolfi secdb lists
 1.5.5-r0 as fixed for the ten new CVEs, but the x86_64 and aarch64 package
-indexes publish only through 1.5.2-r7. The original seven have upstream
-fixes in ClamAV 1.5.4 (and 1.4.6 for the five affecting that line);
+indexes at both repositories publish only through 1.5.2-r7. The original seven
+have upstream fixes in ClamAV 1.5.4 (and 1.4.6 for the five affecting that line);
 fixing the complete advisory requires the updated package and a new image.
 The image scan gate accepts these known-affected findings with no fix available
-within the triage range 0.1.42–0.1.46. Acceptance expires at `before: "0.1.47-0"`,
-so 0.1.47 and its prereleases are not covered unless triage is deliberately
+within the triage range 0.1.42–0.1.47. Acceptance expires at `before: "0.1.48-0"`,
+so 0.1.48 and its prereleases are not covered unless triage is deliberately
 extended. The VEX still marks the findings `known_affected`, not fixed or
 unaffected. Wolfi package availability is checked daily for a fix.
 See [AV settings](services.md#av) and the advisory for exact scope.
@@ -116,10 +118,10 @@ Package assessments are scan-conditional: they appear only for the image and
 platform where the scanner reports that identifier. Unconditional vendor
 statements can also cover a release range without a scanner hit.
 
-### v0.1.42–v0.1.46 package assessments
+### v0.1.42–v0.1.47 package assessments
 
 The vendor triage covers both images at the releases named below, not future
-releases. The ClamAV assessment covers 0.1.42 through 0.1.46. The Go assessments
+releases. The ClamAV assessment covers 0.1.42 through 0.1.47. The Go assessments
 cover 0.1.42; 0.1.43 updates those dependencies, and its scan does not report
 them:
 
@@ -131,7 +133,7 @@ them:
   clamd and the HTTP scanning gate, just as the engine in the combined appliance
   does. Disable ClamAV-mode HTTP scanning or use an independently maintained
   ICAP backend until a fixed image is available. Disabling scanning removes
-  that inspection protection. On 2026-12-06 the Wolfi security database lists
+  that inspection protection. On 2026-12-07 the Wolfi security database lists
   1.5.4-r2 for the original seven and 1.5.5-r0 for the ten additions, but
   neither architecture's package index publishes beyond 1.5.2-r7.
 - GHSA-w67g-5rqw-f597 is `known_not_affected`: the shared binary uses WebSockets
