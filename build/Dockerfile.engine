@@ -21,9 +21,10 @@ RUN version="${VERSION:-$(tr -d '\n' < VERSION 2>/dev/null || printf dev)}"; \
 
 # Wolfi-based runtime: nftables for enforcement, ClamAV for the engine-owned
 # antivirus backend, and CA roots for FreshClam and ICAP over TLS. Release
-# builds skip the layer cache for this stage (no-cache-filters), so every
-# published image installs current Wolfi packages.
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:360896efb0753a5701c48f860e17130c205eae5a264797aa3e7ea126ee2923a7 AS runtime
+# builds skip the layer cache (no-cache-filters) to refresh packages added on
+# top of the base. Installed base packages move only with a digest bump,
+# not apk add.
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS runtime
 
 RUN apk update && apk add --no-cache ca-certificates-bundle clamav nftables && rm -rf /var/cache/apk/*
 

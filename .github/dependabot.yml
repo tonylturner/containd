@@ -1,0 +1,8 @@
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /build
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: cgr.dev/chainguard/wolfi-base

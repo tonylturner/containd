@@ -98,8 +98,8 @@ jobs:
             CREATED=${{ steps.meta.outputs.created }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          # Reinstall OS packages on every build; a cached package layer
-          # would ship stale (possibly vulnerable) packages.
+          # Refresh packages added on top of the pinned base on every build.
+          # Installed base packages require a base digest bump.
           no-cache-filters: envoy-deps,runtime
 
       - name: Build and push engine image
@@ -117,8 +117,8 @@ jobs:
             CREATED=${{ steps.meta.outputs.created }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          # Reinstall OS packages on every build; a cached package layer
-          # would ship stale (possibly vulnerable) packages.
+          # Refresh packages added on top of the pinned base on every build.
+          # Installed base packages require a base digest bump.
           no-cache-filters: runtime
 
       # Cosign keyless signing (uses GitHub OIDC identity)
