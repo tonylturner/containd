@@ -94,7 +94,7 @@ is no offline exit-code exception or dependency on a public validator service.
 ## Release generation and directory
 
 The release workflow scans both exact image index digests for `linux/amd64` and
-`linux/arm64` with Trivy 0.62.1, without suppressions. `generate.py` verifies scan
+`linux/arm64` with Trivy 0.77.0, without suppressions. `generate.py` verifies scan
 identity/platform, emits every finding and every applicable unconditional vendor
 statement, and leaves untriaged findings `under_investigation`. Non-CVE scanner identifiers
 are preserved as CSAF `ids`. No findings and no statements means no VEX document.

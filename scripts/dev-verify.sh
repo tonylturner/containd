@@ -165,6 +165,10 @@ if [ "$with_trivy" -eq 1 ]; then
     ignorefile="$repo_root/build/csaf/filesystem-ignore.yaml"
     python3 scripts/csaf/ignore.py --product containd --version "$(cat VERSION)" --output "$ignorefile"
     if command -v trivy >/dev/null 2>&1; then
+        if ! trivy --version | grep -Fxq 'Version: 0.77.0'; then
+            echo "Trivy 0.77.0 is required for the filesystem scan" >&2
+            exit 1
+        fi
         trivy fs \
             --scanners vuln \
             --severity HIGH,CRITICAL \
@@ -180,7 +184,7 @@ if [ "$with_trivy" -eq 1 ]; then
             -v "$repo_root:/src" \
             -w /src \
             -v "$ignorefile:/trivyignore.yaml:ro" \
-            ghcr.io/aquasecurity/trivy:0.62.1 \
+            ghcr.io/aquasecurity/trivy:0.77.0 \
             fs \
             --scanners vuln \
             --severity HIGH,CRITICAL \

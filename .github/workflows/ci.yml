@@ -245,6 +245,6 @@ jobs:
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$RUNNER_TEMP/csaf/ignore.yaml:/trivyignore.yaml:ro" \
-            ghcr.io/aquasecurity/trivy:0.62.1 \
+            ghcr.io/aquasecurity/trivy:0.77.0 \
             image --exit-code 1 --severity HIGH,CRITICAL --ignorefile /trivyignore.yaml --format table \
             containd/containd:ci
