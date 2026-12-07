@@ -71,8 +71,8 @@ RUN apk update && apk add --no-cache \
       tini \
       unbound \
     && rm -rf /var/cache/apk/* \
-    && addgroup -S chrony 2>/dev/null || true \
-    && adduser -S -G chrony -s /sbin/nologin chrony 2>/dev/null || true \
+    && (addgroup -S chrony 2>/dev/null || true) \
+    && (adduser -S -G chrony -s /sbin/nologin chrony 2>/dev/null || true) \
     && mkdir -p /var/lib/chrony /var/log/chrony \
     && chown chrony:chrony /var/lib/chrony /var/log/chrony
 
