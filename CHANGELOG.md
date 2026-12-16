@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.48] - 2026-12-16
+
 ### Changed
 
 - Replace Unbound with embedded dnsmasq in the management image. DNS is now
@@ -3047,7 +3049,8 @@ these changes.
 - Schedule predicate evaluation is allocation-free.
 - TCP reassembler uses pre-allocated segment buffers.
 
-[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.47...HEAD
+[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.48...HEAD
+[0.1.48]: https://github.com/tonylturner/containd/compare/v0.1.47...v0.1.48
 [0.1.47]: https://github.com/tonylturner/containd/compare/v0.1.46...v0.1.47
 [0.1.46]: https://github.com/tonylturner/containd/compare/v0.1.45...v0.1.46
 [0.1.45]: https://github.com/tonylturner/containd/compare/v0.1.44...v0.1.45
