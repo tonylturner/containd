@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   CVE-2026-97047, CVE-2026-97048, CVE-2026-97049 and CVE-2026-97053,
   and MEDIUM CVE-2026-97054. Update golang.org/x/net to v0.64.0,
   fixing CVE-2026-97044 and CVE-2026-97047.
+- Advisory `containd-2026-003` revision 7: both images still ship Wolfi
+  ClamAV 1.5.2-r7, so 0.1.48 remains affected when ClamAV-mode HTTP scanning
+  is enabled. The workarounds are unchanged. As checked on 2026-12-16, neither
+  architecture's package index publishes a fixed package. Release-scoped scan
+  acceptance now covers 0.1.42–0.1.48 and expires at `0.1.49-0`;
+  CSAF/VEX still reports `known_affected`.
 
 ## [0.1.47] - 2026-12-07
 
