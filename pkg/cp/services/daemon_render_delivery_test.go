@@ -49,7 +49,7 @@ func TestDaemonPreflightDeliveryClassification(t *testing.T) {
 		}
 		assertRetryablePreflightFailure(t, result)
 
-		m.DNS.CheckConfPath = preflightScript(t, "exit 0\n")
+		m.DNS.DnsmasqPath = preflightScript(t, "exit 0\n")
 		result, err := m.RetryDelivery(context.Background(), deliveryTestMeta())
 		if err != nil {
 			t.Fatal(err)
@@ -134,7 +134,7 @@ func daemonPreflightDeliveryManager(t *testing.T, script string) *Manager {
 	m := NewManager(ManagerOptions{BaseDir: t.TempDir()})
 	m.Syslog, m.NTP, m.Proxy, m.VPN, m.DHCP = nil, nil, nil, nil, nil
 	m.DNS.Supervise = false
-	m.DNS.CheckConfPath = script
+	m.DNS.DnsmasqPath = script
 	return m
 }
 

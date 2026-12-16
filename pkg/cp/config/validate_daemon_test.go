@@ -26,7 +26,7 @@ func TestValidateDaemonSinks(t *testing.T) {
 		{"certRef", ValidateProxyCertRef, []string{"app-2026", "Cert_1"}, []string{"", ".", "..", "../cert", "a/b", "a\\b", "cert.crt", strings.Repeat("a", 129)}},
 		{"listenZone", ValidateProxyListenZone, []string{"lan", "vlan.1", "zone-2"}, []string{"", "zone/name", "../zone"}},
 		{"remote", ValidateOpenVPNRemote, []string{"vpn.example.com", "192.0.2.1", "2001:db8::1"}, []string{"", "vpn.example:1194", "[::1]", "::1%lo0", "*.example.com", "../vpn", "--config"}},
-		{"unbound", ValidateUnboundForwarder, []string{"1.1.1.1", "1.1.1.1@5353", "2001:db8::1", "2001:db8::1@53"}, []string{"", "dns.example", "1.1.1.1@0", "1.1.1.1@65536", "1.1.1.1@+53", "1.1.1.1@domain", "1.1.1.1@53@54", "1.1.1.1#tls", "[::1]", "::1%lo0", "../1.1.1.1"}},
+		{"dns", ValidateDNSForwarder, []string{"1.1.1.1", "1.1.1.1@5353", "2001:db8::1", "2001:db8::1@53"}, []string{"", "dns.example", "1.1.1.1@0", "1.1.1.1@65536", "1.1.1.1@+53", "1.1.1.1@domain", "1.1.1.1@53@54", "1.1.1.1#tls", "[::1]", "::1%lo0", "../1.1.1.1"}},
 		{"chrony", ValidateChronyServer, []string{"time.example.com", "192.0.2.1", "2001:db8::1"}, []string{"", "time.example:123", "[::1]", "*.example.com", "../time"}},
 		{"socket", ValidateClamdSocketPath, []string{"/run/clamav/clamd.sock", "/tmp/clamd-1_socket"}, []string{"", "/", "relative.sock", "/run/../clamd.sock", "/run/./clamd.sock", "/run//clamd.sock", "/run/clamd.sock/", "/run\\clamd.sock"}},
 	}

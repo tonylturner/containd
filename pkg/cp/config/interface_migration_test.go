@@ -31,7 +31,7 @@ const legacyInterfaceExport = `{
 
 func assertInterfaceUpgrade(t *testing.T, cfg *Config) {
 	t.Helper()
-	if cfg.SchemaVersion != "0.1.11" || cfg.Routing.Gateways[0].Iface != "wan" || cfg.Routing.Routes[0].Iface != "wan" ||
+	if cfg.SchemaVersion != SchemaVersionCurrent || cfg.Routing.Gateways[0].Iface != "wan" || cfg.Routing.Routes[0].Iface != "wan" ||
 		cfg.Services.DHCP.Pools[0].Iface != "lan" || cfg.Services.DHCP.Reservations[0].Iface != "lan" || cfg.PCAP.ForwardTargets[0].Interface != "lan" || cfg.Interfaces[2].Parent != "lan" || cfg.Interfaces[3].Members[0] != "vlan10" ||
 		cfg.Services.VPN.WireGuard.ListenInterfaces[0] != "wan" || cfg.Services.VPN.OpenVPN.Server.ListenInterfaces[0] != "lan" ||
 		!reflect.DeepEqual(cfg.Services.DHCP.ListenIfaces, []string{"lan", "literal0"}) ||

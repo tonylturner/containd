@@ -84,6 +84,16 @@ It covers combined mode and a representative routed policy, not every service
 or split deployment. Full stopped-data rollback
 backups and the interface-name changes below remain mandatory.
 
+## DNS cache schema upgrade
+
+Release 0.1.48 uses config schema `0.1.12`. Stored running, candidate and previous
+snapshots and older backup imports discard `services.dns.cacheSizeMB`, recording
+the dropped value in `config.dns_cache.migrated` audit/events. No MB-to-entry
+conversion is made. Set `cacheEntries` explicitly after upgrading if needed;
+zero uses dnsmasq's default. DNS is now forward-only and config changes restart
+the resolver. The historical direct-upgrade evidence above remains scoped to
+its tested candidate; the schema bump does not assert new live-matrix results.
+
 ## Release artifacts and security information
 
 Releases include signed images, SBOMs, image digests, and packaged CSAF provider

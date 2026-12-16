@@ -71,6 +71,9 @@ func DecodeRequestConfig(body []byte, mode RequestConfigMode) (*Config, error) {
 		if err := readLegacyInterfaceDevices(body, &cfg); err != nil {
 			return nil, err
 		}
+		if err := readLegacyDNSCache(body, &cfg); err != nil {
+			return nil, err
+		}
 	}
 	return &cfg, nil
 }

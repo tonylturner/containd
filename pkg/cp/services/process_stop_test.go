@@ -36,7 +36,7 @@ func managedDaemonScript(t *testing.T) string {
 	t.Setenv("CONTAIND_TEST_DAEMON_EXE", exe)
 	t.Setenv("CONTAIND_TEST_DAEMON_READY", filepath.Join(t.TempDir(), "ready"))
 	script := filepath.Join(t.TempDir(), "daemon")
-	if err := os.WriteFile(script, []byte("#!/bin/sh\nif [ \"$1\" = '-t' ]; then exit 0; fi\nexec \"$CONTAIND_TEST_DAEMON_EXE\" -test.run='^TestManagedDaemonHelper$'\n"), 0o700); err != nil {
+	if err := os.WriteFile(script, []byte("#!/bin/sh\nif [ \"$1\" = '-t' ] || [ \"$1\" = '--test' ]; then exit 0; fi\nexec \"$CONTAIND_TEST_DAEMON_EXE\" -test.run='^TestManagedDaemonHelper$'\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	return script
@@ -64,16 +64,15 @@ func assertReaped(t *testing.T, done <-chan struct{}, err error) {
 
 func TestDNSDisableReapsUnresponsiveDaemon(t *testing.T) {
 	m := NewDNSManager(t.TempDir())
-	m.UnboundPath = managedDaemonScript(t)
-	m.CheckConfPath = ""
-	if err := m.startOrReload("unused"); err != nil {
+	m.DnsmasqPath = managedDaemonScript(t)
+	if err := m.startOrRestart("unused"); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = m.stopLocked() })
 	waitDaemonReady(t)
 	done := m.done
 	// Disable must not require a still-installed executable.
-	m.UnboundPath = ""
+	m.DnsmasqPath = ""
 	assertReaped(t, done, m.Apply(context.Background(), config.DNSConfig{}))
 }
 

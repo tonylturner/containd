@@ -18,7 +18,7 @@ COPY --from=docs-builder /out/docs ./public/docs
 ENV NEXT_TELEMETRY_DISABLED=1 CONTAIND_SKIP_DOCS=1
 RUN npm run build && test -f out/index.html && test -f out/docs/index.html
 
-FROM --platform=$BUILDPLATFORM golang:1.26.10-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS builder
 ARG TARGETARCH
 ARG VERSION
 ARG COMMIT=unknown
@@ -69,7 +69,7 @@ RUN apk update && apk add --no-cache \
       procps \
       tcpdump \
       tini \
-      unbound \
+      dnsmasq \
     && rm -rf /var/cache/apk/* \
     && (addgroup -S chrony 2>/dev/null || true) \
     && (adduser -S -G chrony -s /sbin/nologin chrony 2>/dev/null || true) \

@@ -91,7 +91,7 @@ export type DNSStatus = ServiceMeter & {
   supervise: boolean;
   running: boolean;
   pid: number;
-  /** Empty when Unbound never started or stopped. */
+  /** Empty when dnsmasq never started or stopped. */
   last_start: string;
   last_stop: string;
   last_exit: string;

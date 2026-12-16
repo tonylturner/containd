@@ -81,12 +81,12 @@ func validateDNSService(cfg DNSConfig) error {
 		}
 	}
 	for _, u := range cfg.UpstreamServers {
-		if err := ValidateUnboundForwarder(u); err != nil {
+		if err := ValidateDNSForwarder(u); err != nil {
 			return fmt.Errorf("dns upstreamServers: %w", err)
 		}
 	}
-	if cfg.CacheSizeMB < 0 {
-		return errors.New("dns cacheSizeMB cannot be negative")
+	if cfg.CacheEntries < 0 || cfg.CacheEntries > 10000 {
+		return errors.New("dns cacheEntries must be between 0 and 10000")
 	}
 	return nil
 }

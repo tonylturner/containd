@@ -19,7 +19,7 @@ const maxH2Frame = 16384
 const maxH2Block = 64 * 1024
 const hpackTableSize = 4096
 
-// hpackDecoderEnvelopeBytes audits x/net v0.62.0's opaque Decoder. The RFC
+// hpackDecoderEnvelopeBytes audits x/net v0.64.0's opaque Decoder. The RFC
 // table retains at most 4096/32 entries, plus one insertion before eviction.
 // Allow twice those slots at 64 bytes each (HeaderField is <=40 on 64-bit),
 // 4096 indexed string bytes, and two maxHTTPHeaders strings for the incoming

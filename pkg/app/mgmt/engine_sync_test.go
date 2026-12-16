@@ -4,6 +4,7 @@ package mgmtapp
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -17,6 +18,7 @@ import (
 	"github.com/tonylturner/containd/pkg/cp/config"
 	"github.com/tonylturner/containd/pkg/cp/services"
 	"go.uber.org/zap"
+	"golang.org/x/net/dns/dnsmessage"
 )
 
 func mgmtTestCoordinator(t *testing.T, store config.Store, engine httpapi.EngineClient, manager *services.Manager) convergence.Coordinator {
@@ -57,6 +59,34 @@ func TestUnreachableEngineBootstrapsLocalOwnersWithoutRemoteProof(t *testing.T) 
 	defer store.Close()
 	cfg := config.DefaultConfig()
 	cfg.Interfaces = nil
+	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	t.Cleanup(func() { _ = conn.Close(); <-done })
+	go func() {
+		defer close(done)
+		buf := make([]byte, 4096)
+		for {
+			n, peer, err := conn.ReadFromUDP(buf)
+			if err != nil {
+				return
+			}
+			var msg dnsmessage.Message
+			if msg.Unpack(buf[:n]) != nil || len(msg.Questions) != 1 {
+				continue
+			}
+			q := msg.Questions[0]
+			msg.Response = true
+			msg.Answers = []dnsmessage.Resource{{Header: dnsmessage.ResourceHeader{Name: q.Name, Type: q.Type, Class: q.Class}, Body: &dnsmessage.TXTResource{TXT: []string{"150"}}}}
+			wire, err := msg.Pack()
+			if err == nil {
+				_, _ = conn.WriteToUDP(wire, peer)
+			}
+		}
+	}()
+	cfg.Services.DNS.ListenPort = conn.LocalAddr().(*net.UDPAddr).Port
 	cfg.Services.DNS.Enabled = true
 	if err := store.Save(ctx, cfg); err != nil {
 		t.Fatal(err)
@@ -67,12 +97,11 @@ func TestUnreachableEngineBootstrapsLocalOwnersWithoutRemoteProof(t *testing.T) 
 	defer server.Close()
 	manager := services.NewManager(services.ManagerOptions{BaseDir: t.TempDir()})
 	manager.Proxy, manager.VPN, manager.NTP, manager.DHCP, manager.Syslog = nil, nil, nil, nil, nil
-	binary := filepath.Join(t.TempDir(), "unbound")
-	if err := os.WriteFile(binary, []byte("#!/bin/sh\nexec sleep 600\n"), 0700); err != nil {
+	binary := filepath.Join(t.TempDir(), "dnsmasq")
+	if err := os.WriteFile(binary, []byte("#!/bin/sh\nif [ \"$1\" = '--test' ]; then exit 0; fi\nexec sleep 600\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	manager.DNS.Supervise, manager.DNS.UnboundPath = true, binary
-	manager.DNS.CheckConfPath, manager.DNS.ControlPath = "", ""
+	manager.DNS.Supervise, manager.DNS.DnsmasqPath = true, binary
 	t.Cleanup(func() {
 		if err := manager.DNS.Apply(ctx, config.DNSConfig{}); err != nil {
 			t.Error(err)
@@ -85,7 +114,7 @@ func TestUnreachableEngineBootstrapsLocalOwnersWithoutRemoteProof(t *testing.T) 
 	if !manager.DNS.Current().Enabled || manager.DNS.Status()["running"] != true {
 		t.Fatal("local DNS not started")
 	}
-	if b, err := os.ReadFile(filepath.Join(manager.DNS.BaseDir, "unbound.conf")); err != nil || len(b) == 0 {
+	if b, err := os.ReadFile(filepath.Join(manager.DNS.BaseDir, "dnsmasq.conf")); err != nil || len(b) == 0 {
 		t.Fatalf("local owner did not render: %v", err)
 	}
 	if outcomes := manager.DeliveryOutcomes(); len(outcomes) != 0 {

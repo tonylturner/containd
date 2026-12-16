@@ -16,11 +16,13 @@ import (
 // this file with large validation implementations again.
 type Config struct {
 	// Pending schema-upgrade evidence is persisted with the next successful write.
-	scopeMigration  *IndustrialScopeMigration
-	modeMigration   *RuleModeMigration
-	orderMigration  *OrderedPolicyMigration
-	deviceMigration *InterfaceDeviceMigration
-	legacyDevices   []string
+	scopeMigration    *IndustrialScopeMigration
+	modeMigration     *RuleModeMigration
+	orderMigration    *OrderedPolicyMigration
+	dnsCacheMigration *DNSCacheMigration
+	legacyDNSCacheMB  *int
+	deviceMigration   *InterfaceDeviceMigration
+	legacyDevices     []string
 
 	SchemaVersion string          `json:"schema_version,omitempty"`
 	System        SystemConfig    `json:"system"`
@@ -160,13 +162,13 @@ type SyslogForwarder struct {
 	Proto   string `json:"proto"` // udp|tcp
 }
 
-// DNSConfig defines Unbound resolver behavior managed by containd.
+// DNSConfig defines dnsmasq resolver behavior managed by containd.
 type DNSConfig struct {
 	Enabled         bool     `json:"enabled"`
 	ListenPort      int      `json:"listenPort,omitempty"`      // default 53
 	ListenZones     []string `json:"listenZones,omitempty"`     // zones to listen on (future L3 binding)
-	UpstreamServers []string `json:"upstreamServers,omitempty"` // forwarders; empty uses root hints
-	CacheSizeMB     int      `json:"cacheSizeMB,omitempty"`     // optional cache size
+	UpstreamServers []string `json:"upstreamServers,omitempty"` // forwarders; empty uses /etc/resolv.conf
+	CacheEntries    int      `json:"cacheEntries,omitempty"`    // entry count, 0 uses dnsmasq default
 }
 
 // NTPConfig defines NTP client settings managed by containd (chrony).

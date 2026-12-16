@@ -87,7 +87,7 @@ Traditional IT firewalls don't understand ICS protocols. They can't distinguish 
 
 **ICS Security** -- Asset auto-discovery from traffic, PCAP-based allowlist suggestions, protocol anomaly detection, built-in ICS threat signatures, Sigma-like IDS rules, PCAP offline analysis.
 
-**Embedded Services** -- DNS (Unbound), NTP (chrony), DHCP, forward proxy (Envoy), reverse proxy (Nginx), VPN (WireGuard + OpenVPN), antivirus (ClamAV or ICAP).
+**Embedded Services** -- DNS (dnsmasq), NTP (chrony), DHCP, forward proxy (Envoy), reverse proxy (Nginx), VPN (WireGuard + OpenVPN), antivirus (ClamAV or ICAP).
 
 **Management** -- Web UI with dashboard, topology, firewall rules, routing, NAT, services, monitoring, and diagnostics. SSH console with an appliance CLI (training also permits a full Linux shell with tcpdump). REST API, Prometheus metrics, syslog forwarding, event export (JSON/Syslog).
 

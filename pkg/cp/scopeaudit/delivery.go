@@ -34,6 +34,11 @@ func Events(ctx context.Context, store config.Store) ([]dpevents.Event, error) {
 	if err != nil {
 		return nil, err
 	}
+	dns, err := dnsCacheEvents(ctx, store)
+	if err != nil {
+		return nil, err
+	}
+	modes = append(modes, dns...)
 	modes = append(modes, devices...)
 	modes = append(modes, ordered...)
 	reader, ok := store.(Reader)
@@ -55,6 +60,9 @@ func Events(ctx context.Context, store config.Store) ([]dpevents.Event, error) {
 // Publish idempotently copies transactional outbox records into the audit log.
 // The outbox remains authoritative if delivery is interrupted or fails.
 func Publish(ctx context.Context, store config.Store, log audit.Store) ([]dpevents.Event, error) {
+	if err := publishDNSCaches(ctx, store, log); err != nil {
+		return nil, err
+	}
 	if err := publishModes(ctx, store, log); err != nil {
 		return nil, err
 	}

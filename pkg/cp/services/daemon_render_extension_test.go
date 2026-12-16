@@ -13,7 +13,7 @@ import (
 )
 
 func TestStageDaemonFilePreservesExtension(t *testing.T) {
-	for _, name := range []string{"envoy-forward.yaml", "nginx-reverse.conf", "unbound.conf", "chrony.conf", "clamd.conf", "freshclam.conf", "extensionless"} {
+	for _, name := range []string{"envoy-forward.yaml", "nginx-reverse.conf", "dnsmasq.conf", "chrony.conf", "clamd.conf", "freshclam.conf", "extensionless"} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
 			active := filepath.Join(dir, name)

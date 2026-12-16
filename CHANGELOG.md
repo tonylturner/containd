@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.48] - 2026-12-16
+
+### Changed
+
+- Replace Unbound with embedded dnsmasq in the management image. DNS is now
+  forward-only: empty upstreams use the container resolver, not root recursion.
+  Configuration changes restart dnsmasq instead of sending SIGHUP.
+- Replace DNS `cacheSizeMB` / CLI `cache-size-mb` with `cacheEntries` /
+  `cache-entries` (0–10000; zero uses dnsmasq's default of 150 entries).
+  Config schema 0.1.12 drops stored/imported `cacheSizeMB` without converting
+  MB to entries and records the discarded value in migration audit/events.
+
+### Fixed
+
+- DNS status exposes the listener's raw cache counters, not inferred client
+  query or failure counts. DNS readiness requires an answering listener as well
+  as a live process. CLI service status reports the actual DNS process state
+  rather than treating enabled as running.
+
+### Security
+
+- Build both images with Go 1.26.12, fixing HIGH CVE-2026-97044,
+  CVE-2026-97047, CVE-2026-97048, CVE-2026-97049 and CVE-2026-97053,
+  and MEDIUM CVE-2026-97054. Update golang.org/x/net to v0.64.0,
+  fixing CVE-2026-97044 and CVE-2026-97047.
+- Advisory `containd-2026-003` revision 7: both images still ship Wolfi
+  ClamAV 1.5.2-r7, so 0.1.48 remains affected when ClamAV-mode HTTP scanning
+  is enabled. The workarounds are unchanged. As checked on 2026-12-16, neither
+  architecture's package index publishes a fixed package. Release-scoped scan
+  acceptance now covers 0.1.42–0.1.48 and expires at `0.1.49-0`;
+  CSAF/VEX still reports `known_affected`.
+
 ## [0.1.47] - 2026-12-07
 
 ### Security
@@ -3017,7 +3049,8 @@ these changes.
 - Schedule predicate evaluation is allocation-free.
 - TCP reassembler uses pre-allocated segment buffers.
 
-[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.47...HEAD
+[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.48...HEAD
+[0.1.48]: https://github.com/tonylturner/containd/compare/v0.1.47...v0.1.48
 [0.1.47]: https://github.com/tonylturner/containd/compare/v0.1.46...v0.1.47
 [0.1.46]: https://github.com/tonylturner/containd/compare/v0.1.45...v0.1.46
 [0.1.45]: https://github.com/tonylturner/containd/compare/v0.1.44...v0.1.45

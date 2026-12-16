@@ -303,6 +303,9 @@ func readKindUnupgradedFrom(ctx context.Context, db configReader, kind string, w
 	if err := readLegacyInterfaceDevices([]byte(raw), &cfg); err != nil {
 		return nil, err
 	}
+	if err := readLegacyDNSCache([]byte(raw), &cfg); err != nil {
+		return nil, err
+	}
 	if !withBank {
 		cfg.IDS.Rules = nil
 		return &cfg, nil

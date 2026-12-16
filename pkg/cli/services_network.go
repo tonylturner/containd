@@ -5,7 +5,7 @@ func registerNetworkServiceCommands(r *Registry, api *API) {
 	registerServiceFields(r, api, "dns", "/api/v1/services/dns", []serviceField{
 		{"enabled", "enabled", serviceBool}, {"listen-port", "listenPort", serviceInt(0, 65535)},
 		{"listen-zones", "listenZones", serviceList}, {"upstream-servers", "upstreamServers", serviceList},
-		{"cache-size-mb", "cacheSizeMB", serviceInt(0, 1<<31-1)},
+		{"cache-entries", "cacheEntries", serviceInt(0, 10000)},
 	})
 	registerServiceFields(r, api, "ntp", "/api/v1/services/ntp", []serviceField{
 		{"enabled", "enabled", serviceBool}, {"servers", "servers", serviceList},

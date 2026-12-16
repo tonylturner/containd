@@ -154,7 +154,7 @@ func renderServicesTable(out io.Writer, payload map[string]any) error {
 		})
 	}
 
-	// DNS (unbound)
+	// DNS (dnsmasq)
 	if dns, ok := payload["dns"].(map[string]any); ok {
 		enabled := boolAny(dns["enabled"])
 		upstreams := fmtAny(dns["configured_upstreams"])
@@ -169,7 +169,11 @@ func renderServicesTable(out io.Writer, payload map[string]any) error {
 			}
 			detail += "upstreams=" + upstreams
 		}
-		rows = append(rows, row{Name: "dns", Enabled: yesNo(enabled), State: runState(enabled, enabled), Detail: detail})
+		state := "stopped"
+		if boolAny(dns["running"]) {
+			state = "running"
+		}
+		rows = append(rows, row{Name: "dns", Enabled: yesNo(enabled), State: state, Detail: detail})
 	}
 
 	// NTP (chrony)

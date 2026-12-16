@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	SchemaVersionCurrent = "0.1.11"
+	SchemaVersionCurrent = "0.1.12"
 )
 
 // Build metadata injected at compile time via -ldflags.
@@ -112,7 +112,12 @@ func UpgradeInPlace(cfg *Config) error {
 		if beforeOrderedPolicy(originalSchema) {
 			upgradeOrderedPolicy010(cfg, originalSchema)
 		}
-		upgradeInterfaceNames(cfg, originalSchema)
+		if beforeInterfaceNames(originalSchema) {
+			upgradeInterfaceNames(cfg, originalSchema)
+		}
+		if beforeDNSCache(originalSchema) {
+			upgradeDNSCache(cfg, originalSchema)
+		}
 		cfg.SchemaVersion = SchemaVersionCurrent
 		return nil
 	}

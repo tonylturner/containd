@@ -243,12 +243,12 @@ func TestStoreSavesUninspectableIEC104Enforce(t *testing.T) {
 	}
 }
 
-func TestSchemaVersion0111(t *testing.T) {
-	if SchemaVersionCurrent != "0.1.11" {
-		t.Fatalf("SchemaVersionCurrent = %s, want 0.1.11", SchemaVersionCurrent)
+func TestSchemaVersion0112(t *testing.T) {
+	if SchemaVersionCurrent != "0.1.12" {
+		t.Fatalf("SchemaVersionCurrent = %s, want 0.1.12", SchemaVersionCurrent)
 	}
 	old := &Config{SchemaVersion: "0.1.0"}
-	if err := UpgradeInPlace(old); err != nil || old.SchemaVersion != "0.1.11" {
+	if err := UpgradeInPlace(old); err != nil || old.SchemaVersion != "0.1.12" {
 		t.Fatalf("0.1.0 upgrade = %s, %v", old.SchemaVersion, err)
 	}
 	current, err := parseSemver(SchemaVersionCurrent)

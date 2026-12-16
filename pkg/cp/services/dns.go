@@ -9,10 +9,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	commonlog "github.com/tonylturner/containd/pkg/common/logging"
@@ -20,17 +18,12 @@ import (
 	"go.uber.org/zap"
 )
 
-// DNSManager renders Unbound configuration from persistent DNSConfig.
-// In early phases we optionally supervise an embedded Unbound process when
-// the binary is present. This keeps the UX "appliance-like" without requiring
-// a separate init system.
+// DNSManager renders and supervises the embedded, forwarding-only dnsmasq resolver.
 type DNSManager struct {
-	BaseDir       string
-	Supervise     bool
-	UnboundPath   string
-	CheckConfPath string
-	ControlPath   string
-	OnEvent       func(kind string, attrs map[string]any)
+	BaseDir     string
+	Supervise   bool
+	DnsmasqPath string
+	OnEvent     func(kind string, attrs map[string]any)
 
 	applyMu    sync.Mutex
 	mu         sync.Mutex
@@ -40,25 +33,15 @@ type DNSManager struct {
 	lastStart  time.Time
 	lastStop   time.Time
 	lastExit   string
-	lastConf   string
 
 	cmd     *exec.Cmd
 	done    <-chan struct{}
 	running bool
 
 	statsCancel context.CancelFunc
+	statsError  string
 	lastStats   map[string]int64
 	log         *zap.SugaredLogger
-}
-
-// RecordQueries increments DNS traffic counters (success/errors) for telemetry.
-func (m *DNSManager) RecordQueries(success int, failures int) {
-	if success > 0 && m.OnEvent != nil {
-		m.OnEvent("service.dns.queries", map[string]any{"count": success})
-	}
-	if failures > 0 && m.OnEvent != nil {
-		m.OnEvent("service.dns.query_failed", map[string]any{"error_count": failures})
-	}
 }
 
 func NewDNSManager(baseDir string) *DNSManager {
@@ -73,31 +56,13 @@ func NewDNSManager(baseDir string) *DNSManager {
 		supervise = false
 	}
 
-	unboundPath, _ := detectBinary([]string{
-		strings.TrimSpace(os.Getenv("CONTAIND_UNBOUND_PATH")),
-		"/usr/sbin/unbound",
-		"/usr/bin/unbound",
+	dnsmasqPath, _ := detectBinary([]string{
+		strings.TrimSpace(os.Getenv("CONTAIND_DNSMASQ_PATH")),
+		"/usr/sbin/dnsmasq",
+		"/usr/bin/dnsmasq",
 	})
-	checkConfPath, _ := detectBinary([]string{
-		strings.TrimSpace(os.Getenv("CONTAIND_UNBOUND_CHECKCONF_PATH")),
-		"/usr/sbin/unbound-checkconf",
-		"/usr/bin/unbound-checkconf",
-	})
-	controlPath, _ := detectBinary([]string{
-		strings.TrimSpace(os.Getenv("CONTAIND_UNBOUND_CONTROL_PATH")),
-		"/usr/sbin/unbound-control",
-		"/usr/bin/unbound-control",
-	})
-
-	return &DNSManager{
-		BaseDir:       baseDir,
-		Supervise:     supervise,
-		UnboundPath:   unboundPath,
-		CheckConfPath: checkConfPath,
-		ControlPath:   controlPath,
-		lastStats:     map[string]int64{},
-		log:           newDNSLogger(),
-	}
+	return &DNSManager{BaseDir: baseDir, Supervise: supervise, DnsmasqPath: dnsmasqPath,
+		lastStats: map[string]int64{}, log: newDNSLogger()}
 }
 
 func newDNSLogger() *zap.SugaredLogger {
@@ -118,7 +83,7 @@ func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
 	if err := os.MkdirAll(m.BaseDir, 0o755); err != nil {
 		return err
 	}
-	path := filepath.Join(m.BaseDir, "unbound.conf")
+	path := filepath.Join(m.BaseDir, "dnsmasq.conf")
 	if !cfg.Enabled {
 		if err := m.stopLocked(); err != nil {
 			return err
@@ -132,27 +97,32 @@ func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
 		m.mu.Unlock()
 		return nil
 	}
-	if m.Supervise && m.UnboundPath == "" {
-		m.log.Warnw("unbound binary not found; skipping enable", "path", m.UnboundPath)
-		return fmt.Errorf("unbound binary not found; set CONTAIND_UNBOUND_PATH or install unbound")
+	if m.Supervise && m.DnsmasqPath == "" {
+		m.log.Warnw("dnsmasq binary not found; skipping enable", "path", m.DnsmasqPath)
+		return fmt.Errorf("dnsmasq binary not found; set CONTAIND_DNSMASQ_PATH or install dnsmasq")
 	}
 
-	if err := publishDaemonFiles(ctx, daemonFile{path: path, body: []byte(renderUnbound(cfg)), check: m.checkConfig}); err != nil {
+	if err := publishDaemonFiles(ctx, daemonFile{path: path, body: []byte(renderDnsmasq(cfg)), check: m.checkConfig}); err != nil {
 		return serviceConfigError(config.ServiceDNS, err)
 	}
 	m.mu.Lock()
 	m.lastCfg = cfg
 	m.lastRender = time.Now().UTC()
 	m.lastError = ""
-	m.lastConf = path
 	m.mu.Unlock()
 
-	if m.Supervise && m.UnboundPath != "" {
-		if err := m.startOrReload(path); err != nil {
+	if m.Supervise && m.DnsmasqPath != "" {
+		if err := m.startOrRestart(path); err != nil {
 			m.mu.Lock()
 			m.lastError = err.Error()
 			m.mu.Unlock()
 			m.emit("service.dns.start_failed", map[string]any{"error": err.Error(), "error_count": 1})
+			return err
+		}
+		if err := m.waitListener(ctx, cfg.ListenPort); err != nil {
+			m.mu.Lock()
+			m.lastError = err.Error()
+			m.mu.Unlock()
 			return err
 		}
 		m.startStatsPoller()
@@ -168,16 +138,16 @@ func (m *DNSManager) Validate(ctx context.Context, cfg config.DNSConfig) error {
 	if !cfg.Enabled {
 		return nil
 	}
-	dir, err := os.MkdirTemp("", "containd-unbound-validate-*")
+	dir, err := os.MkdirTemp("", "containd-dnsmasq-validate-*")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	return serviceConfigError(config.ServiceDNS, publishDaemonFiles(ctx, daemonFile{path: filepath.Join(dir, "unbound.conf"), body: []byte(renderUnbound(cfg)), check: m.checkConfig}))
+	return serviceConfigError(config.ServiceDNS, publishDaemonFiles(ctx, daemonFile{path: filepath.Join(dir, "dnsmasq.conf"), body: []byte(renderDnsmasq(cfg)), check: m.checkConfig}))
 }
 
 func (m *DNSManager) checkConfig(ctx context.Context, path string) error {
-	return checkDaemon(ctx, m.CheckConfPath, path)
+	return checkDaemon(ctx, m.DnsmasqPath, "--test", "--conf-file="+path)
 }
 
 func (m *DNSManager) Current() config.DNSConfig {
@@ -189,15 +159,21 @@ func (m *DNSManager) Current() config.DNSConfig {
 func (m *DNSManager) Status() map[string]any {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	cfgPath := filepath.Join(m.BaseDir, "unbound.conf")
+	cfgPath := filepath.Join(m.BaseDir, "dnsmasq.conf")
+	stats := make(map[string]int64, len(m.lastStats))
+	for k, v := range m.lastStats {
+		stats[k] = v
+	}
 	return map[string]any{
+		"stats":                stats,
+		"stats_error":          m.statsError,
 		"enabled":              m.lastCfg.Enabled,
 		"listen_port":          firstNonZero(m.lastCfg.ListenPort, 53),
 		"configured_upstreams": len(m.lastCfg.UpstreamServers),
 		"last_render":          formatMaybe(m.lastRender),
 		"last_error":           m.lastError,
-		"installed":            m.UnboundPath != "",
-		"binary_path":          m.UnboundPath,
+		"installed":            m.DnsmasqPath != "",
+		"binary_path":          m.DnsmasqPath,
 		"supervise":            m.Supervise,
 		"running":              m.running,
 		"pid":                  pidOrZero(m.cmd),
@@ -205,27 +181,22 @@ func (m *DNSManager) Status() map[string]any {
 		"last_stop":            formatMaybe(m.lastStop),
 		"last_exit":            m.lastExit,
 		"config_path":          cfgPath,
-		"note":                 "Unbound is supervised only when the binary is embedded and supervision is enabled.",
+		"note":                 "dnsmasq is supervised only when the binary is embedded and supervision is enabled.",
 	}
 }
 
-func (m *DNSManager) startOrReload(configPath string) error {
+func (m *DNSManager) startOrRestart(configPath string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
 	if m.running && m.cmd != nil && m.cmd.Process != nil {
-		// Best-effort reload (SIGHUP). If it fails, restart.
-		if err := m.cmd.Process.Signal(syscall.SIGHUP); err == nil {
-			go m.emit("service.dns.reloaded", map[string]any{"pid": m.cmd.Process.Pid, "count": 1})
-			return nil
-		}
 		if err := m.stopLockedNoLock(); err != nil {
 			return err
 		}
 	}
 
 	// nosemgrep: go.lang.security.audit.dangerous-exec-command.dangerous-exec-command
-	cmd := exec.Command(m.UnboundPath, "-d", "-c", configPath)
+	cmd := exec.Command(m.DnsmasqPath, "--conf-file="+configPath)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	if err := cmd.Start(); err != nil {
@@ -235,6 +206,8 @@ func (m *DNSManager) startOrReload(configPath string) error {
 	done := make(chan struct{})
 	m.done = done
 	m.running = true
+	m.lastStats = map[string]int64{}
+	m.statsError = ""
 	m.lastStart = time.Now().UTC()
 	m.lastExit = ""
 	go m.emit("service.dns.started", map[string]any{"pid": cmd.Process.Pid, "config": configPath, "count": 1})
@@ -248,6 +221,10 @@ func (m *DNSManager) startOrReload(configPath string) error {
 			return
 		}
 		m.running = false
+		if m.statsCancel != nil {
+			m.statsCancel()
+			m.statsCancel = nil
+		}
 		m.lastStop = time.Now().UTC()
 		if err != nil {
 			m.lastExit = err.Error()
@@ -272,6 +249,10 @@ func (m *DNSManager) stopLocked() error {
 }
 
 func (m *DNSManager) stopLockedNoLock() error {
+	if m.statsCancel != nil {
+		m.statsCancel()
+		m.statsCancel = nil
+	}
 	if !m.running || m.cmd == nil || m.cmd.Process == nil {
 		m.running = false
 		m.cmd = nil
@@ -287,10 +268,6 @@ func (m *DNSManager) stopLockedNoLock() error {
 	m.cmd = nil
 	m.lastStop = time.Now().UTC()
 	m.lastExit = "stopped"
-	if m.statsCancel != nil {
-		m.statsCancel()
-		m.statsCancel = nil
-	}
 	return nil
 }
 
@@ -302,85 +279,4 @@ func (m *DNSManager) emit(kind string, attrs map[string]any) {
 		attrs = map[string]any{}
 	}
 	m.OnEvent(kind, attrs)
-}
-
-// startStatsPoller periodically executes unbound-control stats_noreset (best-effort) and emits
-// query/error deltas into telemetry. It no-ops if control binary is unavailable.
-func (m *DNSManager) startStatsPoller() {
-	if m.ControlPath == "" {
-		return
-	}
-	if m.statsCancel != nil {
-		return
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	m.statsCancel = cancel
-	ticker := time.NewTicker(15 * time.Second)
-	go func() {
-		defer cancel()
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				m.pollStatsOnce(ctx)
-			}
-		}
-	}()
-}
-
-func (m *DNSManager) pollStatsOnce(ctx context.Context) {
-	if m.ControlPath == "" {
-		return
-	}
-	m.mu.Lock()
-	conf := m.lastConf
-	m.mu.Unlock()
-	args := []string{"stats_noreset"}
-	if strings.TrimSpace(conf) != "" {
-		args = append([]string{"-c", conf}, args...)
-	}
-	cctx, cancel := context.WithTimeout(ctx, 4*time.Second)
-	defer cancel()
-	// nosemgrep: go.lang.security.audit.dangerous-exec-command.dangerous-exec-command
-	cmd := exec.CommandContext(cctx, m.ControlPath, args...)
-	out, err := cmd.Output()
-	if err != nil {
-		return
-	}
-	lines := strings.Split(string(out), "\n")
-	stats := map[string]int64{}
-	for _, ln := range lines {
-		parts := strings.SplitN(strings.TrimSpace(ln), "=", 2)
-		if len(parts) != 2 {
-			continue
-		}
-		v, err := strconv.ParseInt(strings.TrimSpace(parts[1]), 10, 64)
-		if err != nil {
-			continue
-		}
-		stats[parts[0]] = v
-	}
-	queries := stats["num.query.ipv4"] + stats["num.query.ipv6"]
-	errors := stats["num.answer.bogus"] + stats["num.answer.servfail"] + stats["num.answer.formerr"]
-
-	m.mu.Lock()
-	prevQ := m.lastStats["queries"]
-	prevE := m.lastStats["errors"]
-	m.lastStats["queries"] = queries
-	m.lastStats["errors"] = errors
-	m.mu.Unlock()
-
-	dq := queries - prevQ
-	de := errors - prevE
-	if dq < 0 {
-		dq = 0
-	}
-	if de < 0 {
-		de = 0
-	}
-	if dq > 0 || de > 0 {
-		m.RecordQueries(int(dq), int(de))
-	}
 }

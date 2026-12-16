@@ -145,14 +145,15 @@ See [Service faults](services.md#service-faults) for status and protection effec
 
 ## Schema
 
-The current schema is `0.1.11`. Back up before upgrading: 0.1.40 and earlier
-cannot read schema 0.1.11; restore a pre-upgrade backup to downgrade.
+The current schema is `0.1.12`. Back up before upgrading: 0.1.47 and earlier
+cannot read schema 0.1.12; restore a pre-upgrade backup to downgrade.
 See the [interface-name upgrade](update-policy.md#interface-name-upgrade) for
 Compose changes, dropped device bindings and management exposure, and
 [ordered policy upgrades](#ordered-policy-upgrades) for rule-order and
-port-forward migration behavior.
+port-forward migration behavior. Schema 0.1.12 also drops the old DNS cache MB
+field; see [DNS cache schema upgrade](update-policy.md#dns-cache-schema-upgrade).
 
-This complete example uses schema `0.1.11`. It defines two routed networks and a
+This complete example uses schema `0.1.12`. It defines two routed networks and a
 single TCP/80 allow rule. With enforcement enabled, other new forwarded
 connections are denied. Enforcement is off until you enable it deliberately. Replace the illustrative interface row names and
 addresses with your deployment's values before applying it. This is not the
@@ -160,7 +161,7 @@ Docker starter topology.
 
 ```json
 {
-  "schema_version": "0.1.11",
+  "schema_version": "0.1.12",
   "description": "Two-zone routed lab; adapt row names and addressing before committing",
   "system": {
     "hostname": "containd",

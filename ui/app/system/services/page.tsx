@@ -135,7 +135,7 @@ export default function ServicesOverviewPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <ServiceCard
           title="DNS"
-          software="Unbound"
+          software="dnsmasq"
           loading={loading}
           service="dns"
           historyTitle="DNS events per minute"

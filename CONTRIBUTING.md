@@ -16,7 +16,7 @@ using [SECURITY.md](SECURITY.md).
 
 Prerequisites:
 
-- Go 1.26.10+ (see `go.mod` for the exact version).
+- Go 1.26.12+ (see `go.mod` for the exact version).
 - Node.js 24+ and npm.
 - Docker Engine 28.1+ and Docker Compose with `interface_name` support (2.36.0+) for appliance builds and smoke tests.
 - OpenSSL for the JWT secret-generation command below.

@@ -20,7 +20,7 @@ const data: Record<string, unknown> = {
   "/ids/rules": { enabled: false, rules: [{ id: "existing", title: "Existing", enabled: true }], ruleGroups: [{ id: "group", name: "Group", enabled: true }] },
   "/ids/sources": [],
   "/services/status": { faults: [], av: { available: false, error: "engine unavailable" } },
-  "/services/dns": { enabled: false, listenPort: 5353, upstreamServers: ["192.0.2.53"], listenZones: ["lan"], cacheSizeMB: 16 },
+  "/services/dns": { enabled: false, listenPort: 5353, upstreamServers: ["192.0.2.53"], listenZones: ["lan"], cacheEntries: 16 },
   "/services/ntp": { enabled: false, servers: ["ntp.example.test"], intervalSeconds: 90 },
   "/services/syslog": { forwarders: [{ address: "192.0.2.9", port: 6514, proto: "tcp" }], batchSize: 700, flushEvery: 5 },
   "/services/dhcp": { enabled: false, listenIfaces: ["lan"], leaseSeconds: 900, router: "192.0.2.1", dnsServers: ["192.0.2.53"], domain: "example.test", authoritative: true, pools: [{ iface: "lan", start: "192.0.2.100", end: "192.0.2.200" }], reservations: [{ iface: "lan", mac: "00:11:22:33:44:55", ip: "192.0.2.150" }] },
