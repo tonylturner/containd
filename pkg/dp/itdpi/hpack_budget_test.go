@@ -31,7 +31,7 @@ func TestHPACKLifetimeEnvelope(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.TrimSpace(string(version)) != "v0.62.0" {
+	if strings.TrimSpace(string(version)) != "v0.64.0" {
 		t.Fatalf("re-audit HPACK envelope for x/net %s", version)
 	}
 	newDecoder := func() *hpack.Decoder {
