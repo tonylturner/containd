@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- DNS replies use the queried address, including secondary addresses and
+  addresses or interfaces added after startup. DNS now also answers on IPv6
+  addresses, with admission governed by the same firewall zone rules as IPv4.
+
 ## [0.1.48] - 2026-12-16
 
 ### Changed
