@@ -98,7 +98,7 @@ func TestCheckWriteCarriedFaults(t *testing.T) {
 	if err := CheckWrite(base, next, nil); err != nil {
 		t.Fatal("clearing a service must work", err)
 	}
-	next.Services.DNS.CacheSizeMB = -1
+	next.Services.DNS.CacheEntries = -1
 	if err := CheckWrite(base, next, nil); err == nil {
 		t.Fatal("new service fault accepted")
 	}

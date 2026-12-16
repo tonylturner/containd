@@ -317,9 +317,29 @@ do not fill missing series with zero in alerts or dashboards.
 - Forwards unified events over UDP/TCP with RFC5424 or JSON formatting, basic retry/backoff, and counters surfaced in `/api/v1/services/status`.
 - Forwarders are validated for port range and protocol.
 
-## DNS (Unbound)
+## DNS (dnsmasq)
 
-- Config model: `services.dns` with `enabled`, `listenPort`, `cacheSizeMB`, `upstreamServers`.
+- Config model: `services.dns` with `enabled`, `listenPort`, `listenZones`, `cacheEntries`, `upstreamServers`.
+- Forward-only: an empty upstream list uses the container's `/etc/resolv.conf`
+  (normally Docker DNS), not root-server recursion. Explicit upstreams replace
+  that resolver list. Use IP addresses, optionally `addr@port`, including IPv6.
+- `cacheEntries` is an entry count, from 0 to 10000. Zero uses dnsmasq's default
+  (150 entries). Schema 0.1.12 drops the old `cacheSizeMB` value on upgrade/import
+  without converting units; `config.dns_cache.migrated` audit/events record it.
+- Configuration changes restart dnsmasq. It listens on IPv4 wildcard on
+  `listenPort` (default 53), answering all clients admitted by the unchanged
+  firewall `listenZones` policy. DNSSEC is not configured. DNS never enables
+  DHCP, TFTP or router advertisements.
+- `CONTAIND_DNSMASQ_PATH` overrides binary discovery. Supervision is enabled by
+  default (`CONTAIND_SUPERVISE_DNS`); generated config is `dnsmasq.conf` under
+  `CONTAIND_SERVICES_DIR` (default `/data/services`).
+- Readiness requires both a live process and a bounded local CHAOS TXT reply.
+  Status `stats` reports `cachesize`, `insertions`, `evictions`, `hits`, `misses`
+  every 15 seconds; `stats_error` exposes probe failures. Raw hits include local
+  readiness/statistics queries. Client query counts cannot be distinguished
+  from those probes, and upstream failures are not measured by these counters.
+  The statistics poller therefore emits neither query-count nor query-failure
+  events; use the honest cache counters in status instead.
 - API:
   - `GET/POST /api/v1/services/dns`
 - Status and runtime events surface in `/api/v1/services/status` and `/api/v1/events`.

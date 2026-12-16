@@ -32,7 +32,7 @@ export default function DNSPage() {
     enabled: false,
     listenPort: 53,
     upstreamServers: [],
-    cacheSizeMB: 0,
+    cacheEntries: 0,
   }, false);
   const save = useSaveAction();
   const [error, setError] = useState<string | null>(null);
@@ -136,7 +136,7 @@ export default function DNSPage() {
       <Card>
         <h2 className="text-lg font-semibold text-(--text)">Resolver</h2>
         <p className="mt-1 text-sm text-(--text)">
-          Configure DNS resolution.
+          Forward DNS queries to upstream servers. Leave upstreams empty to use the container resolver. Changes restart dnsmasq.
         </p>
 
         <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -151,7 +151,7 @@ export default function DNSPage() {
               className="h-4 w-4"
             />
             Enable DNS resolver
-            <InfoTip label="Run DNS on the selected interfaces." />
+            <InfoTip label="Listen on IPv4 wildcard; firewall listen zones control client access." />
           </label>
 
           <div className="md:col-span-2">
@@ -169,8 +169,8 @@ export default function DNSPage() {
             />
           </div>
 
-          <details className="md:col-span-2 rounded-xs border bg-(--surface) px-4 py-3" open={(cfg.listenPort ?? 53) !== 53 || (cfg.cacheSizeMB ?? 0) !== 0}>
-            <summary className="cursor-pointer text-sm text-(--text)"><span>Advanced options</span>{((cfg.listenPort ?? 53) !== 53 || (cfg.cacheSizeMB ?? 0) !== 0) && <span className="ml-2 text-xs text-(--text-muted)">Configured settings</span>}</summary>
+          <details className="md:col-span-2 rounded-xs border bg-(--surface) px-4 py-3" open={(cfg.listenPort ?? 53) !== 53 || (cfg.cacheEntries ?? 0) !== 0}>
+            <summary className="cursor-pointer text-sm text-(--text)"><span>Advanced options</span>{((cfg.listenPort ?? 53) !== 53 || (cfg.cacheEntries ?? 0) !== 0) && <span className="ml-2 text-xs text-(--text-muted)">Configured settings</span>}</summary>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
               <div>
                 <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-(--text-muted)">
@@ -190,15 +190,19 @@ export default function DNSPage() {
 
               <div>
                 <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-(--text-muted)">
-                  Cache Size (MB)
-                  <InfoTip label="In-memory cache size for DNS responses." />
+                  Cache entries
+                  <InfoTip label="Number of cached entries (0–10000). Zero uses dnsmasq’s default of 150 entries." />
                 </label>
                 <input
                   type="number"
-                  value={cfg.cacheSizeMB ?? 0}
+                  min={0}
+                  max={10000}
+                  step={1}
+                  aria-label="Cache entries"
+                  value={cfg.cacheEntries ?? 0}
                   disabled={!canEdit || !canSave}
                   onChange={(e) =>
-                    setCfg((c) => ({ ...c, cacheSizeMB: Number(e.target.value) }))
+                    setCfg((c) => ({ ...c, cacheEntries: Number(e.target.value) }))
                   }
                   className="mt-1 w-full input-industrial"
                 />
@@ -243,7 +247,7 @@ export default function DNSPage() {
             <div className="md:col-span-2">
               <h3 className="text-sm">Troubleshooting</h3>
               <Disclosure title="Service details" indicator={status.pid === undefined || !status.config_path ? "Some details unknown" : undefined}>
-              <p>Software: Unbound</p>
+              <p>Software: dnsmasq</p>
               <p>Process ID: {status.pid ?? "Unknown"}</p>
               <div className="md:col-span-2">
                 Generated settings file:{" "}

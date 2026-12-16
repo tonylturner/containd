@@ -106,7 +106,7 @@ for (const width of [1280, 390]) {
   test(`service software identities stay in keyboard-accessible troubleshooting at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await openServices(page, servicesStatus({ available: false, error: "scanner offline" }));
-    for (const [name, software] of [["Proxies", "Envoy + Nginx"], ["DNS", "Unbound"], ["NTP", "chrony"]]) {
+    for (const [name, software] of [["Proxies", "Envoy + Nginx"], ["DNS", "dnsmasq"], ["NTP", "chrony"]]) {
       const card = page.locator("p").filter({ hasText: new RegExp(`^${name}$`) }).locator("..");
       const identity = card.getByText(`Software: ${software}`, { exact: true });
       await expect(identity).not.toBeVisible();

@@ -176,7 +176,7 @@ not raw JSON keys.
 
 | Prefix | Fields |
 | --- | --- |
-| `dns` | `enabled`, `listen-port`, `listen-zones`, `upstream-servers`, `cache-size-mb` |
+| `dns` | `enabled`, `listen-port`, `listen-zones`, `upstream-servers`, `cache-entries` |
 | `ntp` | `enabled`, `servers`, `interval-seconds` |
 | `dhcp` | `enabled`, `authoritative`, `listen-ifaces`, `lease-seconds`, `router`, `dns-servers`, `domain` |
 | `syslog` | `batch-size` (records), `flush-every` (seconds) |

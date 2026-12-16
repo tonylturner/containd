@@ -7,7 +7,7 @@ const syslog = { ...meter, configured_forwarders: 1, sent_total: 4, failed_total
 const gate = { state: "open", enabled: true, fail_policy: "closed", admit: "open", listeners: [], scanner: { ready: true }, connections: 0 };
 const status = {
   faults: [],
-  dns: { ...meter, enabled: true, running: true, pid: 42, config_path: "/data/unbound.conf" },
+  dns: { ...meter, enabled: true, running: true, pid: 42, config_path: "/data/dnsmasq.conf" },
   ntp: { ...meter, enabled: true, running: true, pid: 42, ntpd_path: "/usr/sbin/chronyd" },
   proxy: { ...meter, envoy_running: true, nginx_running: true, envoy_pid: 42, nginx_pid: 43 },
   vpn: { ...meter, openvpn_running: true, openvpn_pid: 42, openvpn_config_path: "/data/openvpn.conf" },
@@ -26,6 +26,30 @@ const configs: Record<string, unknown> = {
   "/services/dhcp": { enabled: true, pools: [], reservations: [] },
   "/ids/rules": { enabled: true, rules: [{ id: "r1", title: "Existing detector", enabled: true }], ruleGroups: [{ id: "ot", name: "OT", enabled: true, filter: "proto:modbus" }] },
 };
+
+test("DNS cache uses entries and preserves non-default values in open advanced options", async ({ page }) => {
+  await mock(page);
+  let dns = { enabled: true, cacheEntries: 512, upstreamServers: [] };
+  await page.route("**/api/v1/services/dns", async route => {
+    if (route.request().method() === "POST") {
+      expect(route.request().headers()["x-containd-if-revision"]).toBeTruthy();
+      dns = route.request().postDataJSON();
+      expect(dns).not.toHaveProperty("cacheSizeMB");
+    }
+    await route.fulfill({ json: dns, headers: { "X-Containd-Revision": "0123456789abcdef.1" } });
+  });
+  const loaded = page.waitForResponse(r => new URL(r.url()).pathname === "/api/v1/services/dns");
+  await page.goto("/system/services/dns/");
+  await loaded;
+  await expect(page.locator("details").filter({ hasText: "Advanced options" })).toHaveAttribute("open", "");
+  const cache = page.getByRole("spinbutton", { name: "Cache entries", exact: true });
+  await expect(cache).toHaveValue("512");
+  await expect(cache).toHaveAttribute("max", "10000");
+  await cache.fill("768");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(cache).toHaveValue("768");
+  expect(dns.cacheEntries).toBe(768);
+});
 
 async function mock(page: Page, live: unknown = status, fails: (path: string) => boolean = () => false) {
   const writes: string[] = [];

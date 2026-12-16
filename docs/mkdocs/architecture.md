@@ -39,7 +39,7 @@ TLS. Keep its network private; see the
 
 ## Services and packaging
 
-The management image installs Wolfi `nginx-mainline`, `chrony`, `unbound`,
+The management image installs Wolfi `nginx-mainline`, `chrony`, `dnsmasq`,
 `clamav`, `openvpn`, and `nftables`, and copies Envoy into the image. The engine
 image installs Wolfi `nftables`, `clamav` and CA roots, because the engine owns
 the antivirus backend in every deployment. WireGuard uses Linux kernel interfaces.

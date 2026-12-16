@@ -88,9 +88,9 @@ func ValidateOpenVPNAuthLine(s string) error {
 	return nil
 }
 
-// ValidateUnboundForwarder accepts IPv4 or unbracketed IPv6, optionally followed
+// ValidateDNSForwarder accepts IPv4 or unbracketed IPv6, optionally followed
 // by @decimal-port. Hostnames, TLS #auth-name suffixes and scopes are unsupported.
-func ValidateUnboundForwarder(s string) error {
+func ValidateDNSForwarder(s string) error {
 	host, port, hasPort := strings.Cut(s, "@")
 	ip, err := netip.ParseAddr(host)
 	if err != nil || ip.Zone() != "" {

@@ -119,7 +119,7 @@ func TestServiceDNSFocusedEdits(t *testing.T) {
 		{`set dns upstream-servers 1.1.1.1,9.9.9.9`, `{"enabled":false,"listenZones":["lan"]}`, `{"enabled":false,"listenZones":["lan"],"upstreamServers":["1.1.1.1","9.9.9.9"]}`},
 		{`set dns listen-zones -`, `{"enabled":true,"listenZones":["lan"]}`, `{"enabled":true,"listenZones":[]}`},
 		{`set dns listen-port 0`, `{"enabled":false}`, `{"enabled":false,"listenPort":0}`},
-		{`set dns cache-size-mb 64`, `{"enabled":false}`, `{"enabled":false,"cacheSizeMB":64}`},
+		{`set dns cache-entries 64`, `{"enabled":false}`, `{"enabled":false,"cacheEntries":64}`},
 	})
 }
 func TestServiceNTPFocusedEdits(t *testing.T) {

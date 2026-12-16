@@ -13,7 +13,7 @@ import (
 
 func TestDNSManagerValidate(t *testing.T) {
 	mgr := NewDNSManager(t.TempDir())
-	mgr.CheckConfPath = ""
+	mgr.DnsmasqPath = ""
 
 	tests := []struct {
 		name    string
@@ -46,7 +46,7 @@ func TestDNSManagerValidate(t *testing.T) {
 			cfg: config.DNSConfig{
 				Enabled:         true,
 				ListenPort:      5353,
-				CacheSizeMB:     32,
+				CacheEntries:    32,
 				UpstreamServers: []string{"1.1.1.1", "8.8.8.8"},
 			},
 		},

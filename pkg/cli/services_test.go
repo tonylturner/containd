@@ -32,6 +32,23 @@ func TestShowServicesStatusUnavailable(t *testing.T) {
 	}
 }
 
+func TestShowServicesDNSProcessState(t *testing.T) {
+	for _, state := range []struct{ running, want string }{
+		{"false", "stopped"},
+		{"true", "running"},
+	} {
+		client := &mockHTTPClient{resp: &http.Response{StatusCode: http.StatusOK,
+			Body: io.NopCloser(strings.NewReader(`{"dns":{"enabled":true,"running":` + state.running + `}}`))}}
+		var out bytes.Buffer
+		if err := showServicesStatus(&API{BaseURL: "http://localhost", Client: client})(context.Background(), &out, nil); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(out.String(), state.want) {
+			t.Fatalf("DNS running=%s: %s", state.running, out.String())
+		}
+	}
+}
+
 func TestShowServicesStatusDetailedTable(t *testing.T) {
 	t.Parallel()
 

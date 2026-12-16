@@ -107,7 +107,7 @@ func TestDaemonRefusesUnsafeSinksBeforeSideEffects(t *testing.T) {
 				m := NewDNSManager(t.TempDir())
 				cmd, done := daemonSentinel(t)
 				m.cmd, m.done, m.running = cmd, done, true
-				path := filepath.Join(m.BaseDir, "unbound.conf")
+				path := filepath.Join(m.BaseDir, "dnsmasq.conf")
 				daemonWrite(t, path, "current")
 				for _, enabled := range []bool{true, false} {
 					cfg := config.DNSConfig{Enabled: enabled, UpstreamServers: []string{"1.1.1.1" + bad}}
@@ -198,8 +198,8 @@ func TestDaemonPreflightFailurePreservesFilesAndState(t *testing.T) {
 	})
 	t.Run("dns", func(t *testing.T) {
 		m := NewDNSManager(t.TempDir())
-		m.Supervise, m.CheckConfPath = false, binary
-		path := filepath.Join(m.BaseDir, "unbound.conf")
+		m.Supervise, m.DnsmasqPath = false, binary
+		path := filepath.Join(m.BaseDir, "dnsmasq.conf")
 		daemonWrite(t, path, "current")
 		daemonFault(t, m.Apply(ctx, config.DNSConfig{Enabled: true}), config.ServiceDNS)
 		daemonUnchanged(t, path, "current")
@@ -222,15 +222,15 @@ func TestDaemonPreflightFailurePreservesFilesAndState(t *testing.T) {
 func TestDaemonValidConfigurationsRender(t *testing.T) {
 	ctx := context.Background()
 	dns := NewDNSManager(t.TempDir())
-	dns.Supervise, dns.CheckConfPath = false, ""
-	cfg := config.DNSConfig{Enabled: true, ListenPort: 5353, CacheSizeMB: 16, UpstreamServers: []string{"1.1.1.1@5353", "2001:db8::1"}}
+	dns.Supervise, dns.DnsmasqPath = false, ""
+	cfg := config.DNSConfig{Enabled: true, ListenPort: 5353, CacheEntries: 16, UpstreamServers: []string{"1.1.1.1@5353", "2001:db8::1"}}
 	if err := dns.Validate(ctx, cfg); err != nil {
 		t.Fatal(err)
 	}
 	if err := dns.Apply(ctx, cfg); err != nil {
 		t.Fatal(err)
 	}
-	daemonUnchanged(t, filepath.Join(dns.BaseDir, "unbound.conf"), renderUnbound(cfg))
+	daemonUnchanged(t, filepath.Join(dns.BaseDir, "dnsmasq.conf"), renderDnsmasq(cfg))
 	ntp := NewNTPManager(t.TempDir())
 	ntp.Supervise, ntp.NTPDPath = false, ""
 	ncfg := config.NTPConfig{Enabled: true, Servers: []string{"time.example", "2001:db8::1"}}
@@ -279,6 +279,7 @@ func TestDaemonPreflightReadsStagedFiles(t *testing.T) {
 			binary := filepath.Join(dir, "check")
 			daemonWrite(t, binary, "#!/bin/sh\nfor arg do conf=\"$arg\"; done\n"+
 				"test \"$(cat '"+active+"')\" = current || exit 10\n"+
+				"conf=${conf#--conf-file=}\n"+
 				"case \"$conf\" in '"+dir+"'/.*) ;; *) exit 11;; esac\n"+
 				"test -s \"$conf\" || exit 12\n")
 			if err := os.Chmod(binary, 0o700); err != nil {
@@ -295,7 +296,7 @@ func TestDaemonPreflightReadsStagedFiles(t *testing.T) {
 				}
 			case "dns":
 				m := NewDNSManager(dir)
-				m.Supervise, m.CheckConfPath = false, binary
+				m.Supervise, m.DnsmasqPath = false, binary
 				if err := m.Apply(ctx, config.DNSConfig{Enabled: true}); err != nil {
 					t.Fatal(err)
 				}

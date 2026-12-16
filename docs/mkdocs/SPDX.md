@@ -25,7 +25,7 @@ This file tracks third‑party/external components that containd embeds, vendors
 | Tailwind CSS | UI styling | MIT | Built into UI assets. |
 | Envoy Proxy | Optional explicit forward proxy | Apache-2.0 | Copied into the mgmt appliance image from `envoyproxy/envoy`. |
 | Nginx | Optional reverse proxy | BSD-2-Clause | Installed as Wolfi `nginx-mainline` in the mgmt image. |
-| Unbound | DNS caching/forwarding resolver | BSD-3-Clause | Embedded in the mgmt image; forwards to configured upstreams and is supervised by `containd mgmt` when enabled. |
+| dnsmasq | DNS caching/forwarding resolver | GPL-2.0-only OR GPL-3.0-only | Embedded in the mgmt image; forwards to configured upstreams and is supervised by `containd mgmt` when enabled. |
 | chrony | NTP client/server | GPL-2.0-only | Installed as Wolfi `chrony` in the mgmt image; supervised when enabled. The [upstream program header](https://github.com/mlichvar/chrony/blob/master/main.c) specifies GPL version 2. |
 | WireGuard (Linux kernel) | Remote access VPN dataplane | GPL-2.0-only | WireGuard runs via Linux kernel interfaces + generic netlink control; we do not bundle the `wg` CLI in the appliance image. |
 | OpenVPN | Compatibility VPN | GPL-2.0-only WITH OpenSSL-exception | Embedded in the mgmt image; supervised by `containd mgmt` when enabled with a foreground config (no `daemon`). |

@@ -539,7 +539,7 @@ export type DNSConfig = {
   listenPort?: number;
   listenZones?: string[];
   upstreamServers?: string[];
-  cacheSizeMB?: number;
+  cacheEntries?: number;
 };
 
 export type NTPConfig = {

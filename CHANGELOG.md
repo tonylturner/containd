@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Replace Unbound with embedded dnsmasq in the management image. DNS is now
+  forward-only: empty upstreams use the container resolver, not root recursion.
+  Configuration changes restart dnsmasq instead of sending SIGHUP.
+- Replace DNS `cacheSizeMB` / CLI `cache-size-mb` with `cacheEntries` /
+  `cache-entries` (0–10000; zero uses dnsmasq's default of 150 entries).
+  Config schema 0.1.12 drops stored/imported `cacheSizeMB` without converting
+  MB to entries and records the discarded value in migration audit/events.
+
+### Fixed
+
+- DNS status exposes the listener's raw cache counters, not inferred client
+  query or failure counts. DNS readiness requires an answering listener as well
+  as a live process. CLI service status reports the actual DNS process state
+  rather than treating enabled as running.
+
 ### Security
 
 - Build both images with Go 1.26.12, fixing HIGH CVE-2026-97044,

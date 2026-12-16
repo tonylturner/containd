@@ -8,40 +8,21 @@ import (
 	"github.com/tonylturner/containd/pkg/cp/config"
 )
 
-func renderUnbound(cfg config.DNSConfig) string {
-	port := cfg.ListenPort
-	if port == 0 {
-		port = 53
-	}
+func renderDnsmasq(cfg config.DNSConfig) string {
 	var b strings.Builder
-	b.WriteString("server:\n")
-	b.WriteString("  verbosity: 1\n")
-	// Ensure Unbound works as a non-root embedded process in containers:
-	// - no chroot
-	// - no user switching
-	// - no pidfile
-	// - no syslog (distroless doesn't include it)
-	b.WriteString("  username: \"\"\n")
-	b.WriteString("  chroot: \"\"\n")
-	b.WriteString("  directory: \"/tmp\"\n")
-	b.WriteString("  pidfile: \"\"\n")
-	b.WriteString("  use-syslog: no\n")
-	b.WriteString("  logfile: \"\"\n")
-	// Forward-only by default; avoid requiring root trust anchors in early phases.
-	b.WriteString("  auto-trust-anchor-file: \"\"\n")
-	b.WriteString(fmt.Sprintf("  interface: 0.0.0.0@%d\n", port))
-	b.WriteString("  access-control: 0.0.0.0/0 allow\n")
-	if cfg.CacheSizeMB > 0 {
-		b.WriteString(fmt.Sprintf("  msg-cache-size: %dm\n", cfg.CacheSizeMB))
-		b.WriteString(fmt.Sprintf("  rrset-cache-size: %dm\n", cfg.CacheSizeMB))
+	// Do not switch users or write a pidfile: containd owns this process.
+	// Bind IPv4 only and answer all clients; firewall zones govern admission.
+	// No DHCP, TFTP, RA or DNSSEC options are emitted.
+	b.WriteString("keep-in-foreground\nuser=\npid-file=\nlog-facility=-\nlisten-address=0.0.0.0\nbind-interfaces\nno-hosts\n")
+	fmt.Fprintf(&b, "port=%d\n", firstNonZero(cfg.ListenPort, 53))
+	if cfg.CacheEntries > 0 {
+		fmt.Fprintf(&b, "cache-size=%d\n", cfg.CacheEntries)
 	}
 	if len(cfg.UpstreamServers) > 0 {
-		b.WriteString("\nforward-zone:\n")
-		b.WriteString("  name: \".\"\n")
-		for _, u := range cfg.UpstreamServers {
-			b.WriteString(fmt.Sprintf("  forward-addr: %s\n", u))
+		b.WriteString("no-resolv\n")
+		for _, upstream := range cfg.UpstreamServers {
+			fmt.Fprintf(&b, "server=%s\n", strings.Replace(upstream, "@", "#", 1))
 		}
 	}
-
 	return b.String()
 }

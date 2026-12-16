@@ -22,6 +22,7 @@ class FixtureTests(unittest.TestCase):
     def migrated(self):
         cfg = copy.deepcopy(self.cfg)
         cfg['schema_version'] = self.schema
+        del cfg['services']['dns']['cacheSizeMB']
         cfg['dataplane']['dpiMode'] = 'monitor'
         cfg['firewall']['rules'][2]['ics']['mode'] = 'monitor'
         for row in cfg['interfaces']:
@@ -94,6 +95,18 @@ class FixtureTests(unittest.TestCase):
 
     def test_valid_migration(self):
         self.verify(self.migrated())
+
+    def test_retained_dns_mb_cache_is_failure(self):
+        cfg = self.migrated()
+        cfg['services']['dns']['cacheSizeMB'] = 64
+        with self.assertRaises(AssertionError):
+            self.verify(cfg)
+
+    def test_converted_dns_mb_cache_is_failure(self):
+        cfg = self.migrated()
+        cfg['services']['dns']['cacheEntries'] = 64
+        with self.assertRaises(AssertionError):
+            self.verify(cfg)
 
     def test_source_bank_is_verified_before_candidate_boot(self):
         assert_source_config(self.cfg, self.cfg)

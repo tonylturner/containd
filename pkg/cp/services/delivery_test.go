@@ -30,8 +30,7 @@ func TestDeliveryRetryFailedOwnerOnly(t *testing.T) {
 	m := NewManager(ManagerOptions{BaseDir: t.TempDir()})
 	m.NTP, m.Proxy, m.VPN, m.DHCP = nil, nil, nil, nil
 	m.DNS.Supervise = true
-	m.DNS.UnboundPath = managedDaemonScript(t)
-	m.DNS.CheckConfPath = ""
+	m.DNS.DnsmasqPath = managedDaemonScript(t)
 	t.Cleanup(func() { _ = m.DNS.stopLocked() })
 	dir := m.DNS.BaseDir
 	m.DNS.BaseDir = filepath.Join(dir, "broken")
@@ -40,7 +39,8 @@ func TestDeliveryRetryFailedOwnerOnly(t *testing.T) {
 	}
 	events := 0
 	m.Syslog.OnEvent = func(string, map[string]any) { events++ }
-	cfg := config.ServicesConfig{DNS: config.DNSConfig{Enabled: true}}
+	port, _, _ := dnsCounterServer(t)
+	cfg := config.ServicesConfig{DNS: config.DNSConfig{Enabled: true, ListenPort: port}}
 	meta := deliveryTestMeta()
 	result, err := m.ApplyDelivery(context.Background(), meta, cfg, nil)
 	if err != nil {
@@ -95,7 +95,7 @@ func TestDeliveryFaultKindsAndSecretDiagnostics(t *testing.T) {
 				if err := os.WriteFile(script, []byte("#!/bin/sh\necho '"+secret+"' >&2\nexit 1\n"), 0o700); err != nil {
 					t.Fatal(err)
 				}
-				m.DNS.CheckConfPath = script
+				m.DNS.DnsmasqPath = script
 			}
 			result, err := m.ApplyDelivery(context.Background(), deliveryTestMeta(), cfg, initial)
 			if err != nil {

@@ -79,7 +79,7 @@ The following are in scope:
 
 The following are generally out of scope unless containd's integration is the root cause:
 
-- vulnerabilities in third-party software with independent security processes, such as Envoy, Nginx, Unbound, OpenVPN, or ClamAV
+- vulnerabilities in third-party software with independent security processes, such as Envoy, Nginx, dnsmasq, OpenVPN, or ClamAV
 - denial of service against disposable lab deployments running with intentionally weak defaults
 - findings that depend entirely on a user leaving the documented bootstrap credential unchanged after first login
 - social engineering, phishing, physical attacks, or compromise of systems not controlled by this project

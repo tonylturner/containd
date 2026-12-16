@@ -94,12 +94,15 @@ def seed(base, version, devices, lan, wan, bank):
         'when': {'field': 'kind', 'op': 'equals', 'value': 'http.request'},
         'message': f'upgrade {bank} sentinel'}]}
     # Keep services disabled; this is a storage and routed-policy test, not an AV/VPN test.
-    cfg['services'] = {}
+    cfg['services'] = {'dns': {'enabled': False, 'cacheSizeMB': 64}}
     return cfg
 
 
 def assert_config(cfg, schema, bank, lan, wan):
     assert cfg['schema_version'] == schema, cfg.get('schema_version')
+    dns = cfg.get('services', {}).get('dns', {})
+    assert 'cacheSizeMB' not in dns, dns
+    assert dns.get('cacheEntries', 0) == 0, dns
     assert cfg['system']['hostname'] == f'upgrade-{bank}'
     assert cfg['description'] == f'upgrade {bank} sentinel'
     assert cfg['zones'] == [{'name': 'lan'}, {'name': 'wan'}]
@@ -123,6 +126,7 @@ def assert_source_config(cfg, expected):
     for field in ('description', 'interfaces', 'zones'):
         assert cfg[field] == expected[field], (field, cfg[field], expected[field])
     assert cfg['system']['hostname'] == expected['system']['hostname']
+    assert cfg['services']['dns']['cacheSizeMB'] == 64
     assert cfg['dataplane']['enforcement'] is True
     assert cfg['dataplane']['dpiMode'] == expected['dataplane']['dpiMode']
     assert [r['id'] for r in cfg['ids']['rules']] == [r['id'] for r in expected['ids']['rules']]

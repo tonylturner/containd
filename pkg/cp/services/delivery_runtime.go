@@ -2,6 +2,7 @@
 package services
 
 import (
+	"context"
 	"encoding/json"
 	"os/exec"
 
@@ -49,10 +50,15 @@ func (m *Manager) ownerRuntime(name protection.SubsystemName, enabled bool) (str
 	switch name {
 	case protection.SubsystemDNS:
 		m.DNS.mu.Lock()
-		defer m.DNS.mu.Unlock()
 		cfg = m.DNS.lastCfg
+		port := m.DNS.lastCfg.ListenPort
 		live = m.DNS.lastCfg.Enabled == enabled && ((!enabled && m.DNS.cmd == nil) ||
 			(enabled && m.DNS.running && processLive(m.DNS.cmd, m.DNS.done)))
+		m.DNS.mu.Unlock()
+		if live && enabled {
+			_, err := dnsStat(context.Background(), port, "cachesize")
+			live = err == nil
+		}
 	case protection.SubsystemNTP:
 		m.NTP.mu.Lock()
 		defer m.NTP.mu.Unlock()

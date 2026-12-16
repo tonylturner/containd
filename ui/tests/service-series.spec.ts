@@ -18,7 +18,7 @@ function servicesStatus(sparkline: number[]) {
   return {
     faults: [],
     syslog: { configured_forwarders: 0, protos: null, last_flush: "", last_error: "", ...m },
-    dns: { enabled: true, running: true, installed: true, pid: 0, config_path: "/data/unbound.conf", last_error: "", ...m },
+    dns: { enabled: true, running: true, installed: true, pid: 0, config_path: "/data/dnsmasq.conf", last_error: "", ...m },
     ntp: { enabled: true, running: false, pid: 0, last_start: "", last_error: "", ...m },
     proxy: { envoy_running: false, nginx_running: false, envoy_last_start: "", nginx_last_start: "", ...m },
     envoy: { note: "Telemetry-only counters derived from proxy access logs.", ...m },

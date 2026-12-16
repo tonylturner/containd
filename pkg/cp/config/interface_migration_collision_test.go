@@ -82,7 +82,7 @@ func assertCollisionUpgrade(t *testing.T, cfg *Config, reversed bool) map[string
 			t.Errorf("%s = %q, want %q", path, got, want[path])
 		}
 	}
-	if cfg.SchemaVersion != "0.1.11" {
+	if cfg.SchemaVersion != SchemaVersionCurrent {
 		t.Errorf("schema = %q", cfg.SchemaVersion)
 	}
 	if err := cfg.Validate(); err != nil {
