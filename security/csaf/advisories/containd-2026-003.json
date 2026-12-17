@@ -18,9 +18,9 @@
     "tracking": {
       "id": "containd-2026-003",
       "status": "final",
-      "version": "7",
+      "version": "8",
       "initial_release_date": "2026-11-05T00:00:00Z",
-      "current_release_date": "2026-12-16T00:00:00Z",
+      "current_release_date": "2026-12-17T00:00:00Z",
       "revision_history": [
         {
           "number": "1",
@@ -56,18 +56,23 @@
           "number": "7",
           "date": "2026-12-16T00:00:00Z",
           "summary": "Extend the affected management and engine ranges through 0.1.48, which still installs Wolfi clamav-1.5 1.5.2-r7; retain workarounds and extend the release-scoped scan acceptance. No fixed containd image is available."
+        },
+        {
+          "number": "8",
+          "date": "2026-12-17T00:00:00Z",
+          "summary": "Extend the affected management and engine ranges through 0.1.49, which still installs Wolfi clamav-1.5 1.5.2-r7; retain workarounds and extend the release-scoped scan acceptance. No fixed containd image is available."
         }
       ]
     },
     "notes": [
       {
         "category": "summary",
-        "text": "Seventeen vulnerabilities in bundled ClamAV can cause denial of service when untrusted content is scanned; CVE-2026-76422 additionally requires debug logging enabled. Both the combined management appliance and standalone engine can expose the affected functionality through ClamAV-mode HTTP upload/download scanning. No fixed containd image is available as of 2026-12-16."
+        "text": "Seventeen vulnerabilities in bundled ClamAV can cause denial of service when untrusted content is scanned; CVE-2026-76422 additionally requires debug logging enabled. Both the combined management appliance and standalone engine can expose the affected functionality through ClamAV-mode HTTP upload/download scanning. No fixed containd image is available as of 2026-12-17."
       },
       {
         "category": "general",
         "title": "Release and package evidence",
-        "text": "Scope was established from 72 published sbom-*.cdx.json assets across 36 releases. Management 0.1.16 contains Debian clamav 1.4.3+dfsg-1~deb12u2. Management 0.1.17 and 0.1.18 contain Wolfi clamav-1.5 1.5.2-r4; subsequent published management releases through 0.1.42 contain 1.5.2-r7. Engine releases 0.1.35 through 0.1.42 contain Wolfi clamav-1.5 1.5.2-r7. Release 0.1.43 of both images installs clamav-1.5 from the same Wolfi index, which on 2026-11-11 publishes only 1.5.2-r7 for x86_64 and aarch64; the 0.1.43 release candidate contains 1.5.2-r7, and the 0.1.43 release VEX records the scanned package. Release 0.1.44 of both images installs clamav-1.5 from the same Wolfi index, which on 2026-11-27 still publishes only 1.5.2-r7 for x86_64 and aarch64. Release 0.1.45 of both images installs clamav-1.5 from the same Wolfi index, which on 2026-12-03 still publishes only 1.5.2-r7 for x86_64 and aarch64. Release 0.1.46 of both images installs clamav-1.5 from the same Wolfi index, which on 2026-12-04 still publishes only 1.5.2-r7 for x86_64 and aarch64. Release 0.1.47 of both images updates the pinned Wolfi base digest and installs clamav-1.5 1.5.2-r7. As checked on 2026-12-07, both apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os still publish only through 1.5.2-r7 for x86_64 and aarch64. Release 0.1.48 of both images retains the same pinned Wolfi base and still installs clamav-1.5 1.5.2-r7; as checked on 2026-12-16, both package repositories still publish only through 1.5.2-r7 for x86_64 and aarch64. Package purls in these historical inventories identify amd64/x86_64. The management version ranges are split to exclude unpublished 0.1.24. No claim is made for historical releases lacking SBOM evidence (0.1.2-beta through 0.1.4-beta), unpublished 0.1.8/0.1.24, or inventories without ClamAV. The stated ranges cover the evidenced stable releases, not hypothetical intervening or future releases."
+        "text": "Scope was established from 72 published sbom-*.cdx.json assets across 36 releases. Management 0.1.16 contains Debian clamav 1.4.3+dfsg-1~deb12u2. Management 0.1.17 and 0.1.18 contain Wolfi clamav-1.5 1.5.2-r4; subsequent published management releases through 0.1.42 contain 1.5.2-r7. Engine releases 0.1.35 through 0.1.42 contain Wolfi clamav-1.5 1.5.2-r7. Release 0.1.43 of both images installs clamav-1.5 from the same Wolfi index, which on 2026-11-11 publishes only 1.5.2-r7 for x86_64 and aarch64; the 0.1.43 release candidate contains 1.5.2-r7, and the 0.1.43 release VEX records the scanned package. Release 0.1.44 of both images installs clamav-1.5 from the same Wolfi index, which on 2026-11-27 still publishes only 1.5.2-r7 for x86_64 and aarch64. Release 0.1.45 of both images installs clamav-1.5 from the same Wolfi index, which on 2026-12-03 still publishes only 1.5.2-r7 for x86_64 and aarch64. Release 0.1.46 of both images installs clamav-1.5 from the same Wolfi index, which on 2026-12-04 still publishes only 1.5.2-r7 for x86_64 and aarch64. Release 0.1.47 of both images updates the pinned Wolfi base digest and installs clamav-1.5 1.5.2-r7. As checked on 2026-12-07, both apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os still publish only through 1.5.2-r7 for x86_64 and aarch64. Release 0.1.48 of both images retains the same pinned Wolfi base and still installs clamav-1.5 1.5.2-r7; as checked on 2026-12-16, both package repositories still publish only through 1.5.2-r7 for x86_64 and aarch64. Release 0.1.49 of both images retains the same pinned Wolfi base and still installs clamav-1.5 1.5.2-r7; as checked on 2026-12-17, both package repositories still publish only through 1.5.2-r7 for x86_64 and aarch64. Package purls in these historical inventories identify amd64/x86_64. The management version ranges are split to exclude unpublished 0.1.24. No claim is made for historical releases lacking SBOM evidence (0.1.2-beta through 0.1.4-beta), unpublished 0.1.8/0.1.24, or inventories without ClamAV. The stated ranges cover the evidenced stable releases, not hypothetical intervening or future releases."
       },
       {
         "category": "general",
@@ -82,7 +87,7 @@
       {
         "category": "general",
         "title": "Current package availability and scheduled scans",
-        "text": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package. The image scan gate accepts these known-affected findings with no fix available only for the triaged products and releases 0.1.42 through 0.1.48. Acceptance expires at the exclusive before bound 0.1.49-0 unless triage is deliberately extended; CSAF/VEX still marks the findings known_affected. Wolfi package availability is checked daily for a fix. Like the original seven secdb CVEs, the revision 6 additions include the complete CVE set for the corresponding secdb fix, not only findings above the scheduled scan severity threshold. CVE-2026-76422 is MEDIUM and is therefore outside the HIGH/CRITICAL severity threshold."
+        "text": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package. The image scan gate accepts these known-affected findings with no fix available only for the triaged products and releases 0.1.42 through 0.1.49. Acceptance expires at the exclusive before bound 0.1.50-0 unless triage is deliberately extended; CSAF/VEX still marks the findings known_affected. Wolfi package availability is checked daily for a fix. Like the original seven secdb CVEs, the revision 6 additions include the complete CVE set for the corresponding secdb fix, not only findings above the scheduled scan severity threshold. CVE-2026-76422 is MEDIUM and is therefore outside the HIGH/CRITICAL severity threshold."
       }
     ],
     "references": [
@@ -142,10 +147,10 @@
           },
           {
             "category": "product_version_range",
-            "name": "vers:semver/>=0.1.25|<=0.1.48",
+            "name": "vers:semver/>=0.1.25|<=0.1.49",
             "product": {
-              "product_id": "containd-management-0.1.25-through-0.1.48",
-              "name": "containd management published releases 0.1.25 through 0.1.48 (Wolfi ClamAV 1.5.2)"
+              "product_id": "containd-management-0.1.25-through-0.1.49",
+              "name": "containd management published releases 0.1.25 through 0.1.49 (Wolfi ClamAV 1.5.2)"
             }
           }
         ]
@@ -156,10 +161,10 @@
         "branches": [
           {
             "category": "product_version_range",
-            "name": "vers:semver/>=0.1.35|<=0.1.48",
+            "name": "vers:semver/>=0.1.35|<=0.1.49",
             "product": {
-              "product_id": "containd-engine-0.1.35-through-0.1.48",
-              "name": "containd-engine published releases 0.1.35 through 0.1.48 (Wolfi ClamAV 1.5.2)"
+              "product_id": "containd-engine-0.1.35-through-0.1.49",
+              "name": "containd-engine published releases 0.1.35 through 0.1.49 (Wolfi ClamAV 1.5.2)"
             }
           }
         ]
@@ -187,8 +192,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ],
         "known_not_affected": [
           "containd-management-0.1.16"
@@ -204,8 +209,8 @@
           },
           "products": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -215,8 +220,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the vulnerable parsers and terminate the scanner (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -226,17 +231,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd release is available as of 2026-12-16. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
+          "details": "No fixed containd release is available as of 2026-12-17. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -286,8 +291,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ],
         "known_not_affected": [
           "containd-management-0.1.16"
@@ -303,8 +308,8 @@
           },
           "products": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -314,8 +319,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the vulnerable parsers and terminate the scanner (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -325,17 +330,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd release is available as of 2026-12-16. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
+          "details": "No fixed containd release is available as of 2026-12-17. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -382,8 +387,8 @@
         "known_affected": [
           "containd-management-0.1.16",
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "scores": [
@@ -397,8 +402,8 @@
           "products": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -409,8 +414,8 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -421,18 +426,18 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd release is available as of 2026-12-16. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
+          "details": "No fixed containd release is available as of 2026-12-17. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -476,8 +481,8 @@
         "known_affected": [
           "containd-management-0.1.16",
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "scores": [
@@ -491,8 +496,8 @@
           "products": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -503,8 +508,8 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -515,18 +520,18 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd release is available as of 2026-12-16. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
+          "details": "No fixed containd release is available as of 2026-12-17. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -570,8 +575,8 @@
         "known_affected": [
           "containd-management-0.1.16",
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "scores": [
@@ -585,8 +590,8 @@
           "products": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -597,8 +602,8 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -609,18 +614,18 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd release is available as of 2026-12-16. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
+          "details": "No fixed containd release is available as of 2026-12-17. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -664,8 +669,8 @@
         "known_affected": [
           "containd-management-0.1.16",
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "scores": [
@@ -679,8 +684,8 @@
           "products": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -691,8 +696,8 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -703,18 +708,18 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd release is available as of 2026-12-16. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
+          "details": "No fixed containd release is available as of 2026-12-17. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -758,8 +763,8 @@
         "known_affected": [
           "containd-management-0.1.16",
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "scores": [
@@ -773,8 +778,8 @@
           "products": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -785,8 +790,8 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -797,18 +802,18 @@
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd release is available as of 2026-12-16. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
+          "details": "No fixed containd release is available as of 2026-12-17. Wolfi secdb identifies 1.5.4-r2 as fixed for this original finding and 1.5.5-r0 for the newly added CVEs, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A release fixing the complete advisory requires a published updated package and a new containd image. The upstream fixes are ClamAV 1.5.4 and, for the five vulnerabilities affecting the 1.4 line, 1.4.6. The Debian bookworm fix for those five is 1.4.6+dfsg-0+deb12u1; availability of an upstream or distribution fix does not mean a fixed containd image has shipped.",
           "product_ids": [
             "containd-management-0.1.16",
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -852,8 +857,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -862,8 +867,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected URL processing functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -873,17 +878,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -917,8 +922,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -927,8 +932,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected CHM file scanning functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -938,17 +943,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -982,8 +987,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -992,8 +997,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected PE Yoda\u2019s Crypter unpacking functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1003,17 +1008,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1047,8 +1052,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -1057,8 +1062,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected InstallShield parsing functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1068,17 +1073,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1112,8 +1117,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -1122,8 +1127,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected OLE2 parsing functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1133,17 +1138,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1177,8 +1182,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -1187,8 +1192,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected CHM LZX decoding functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1198,17 +1203,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1242,8 +1247,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -1252,8 +1257,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected debug logging functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability. Exploitation additionally requires ClamAV debug logging enabled; this is not a claim that the default configuration enables it.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1263,17 +1268,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1307,8 +1312,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -1317,8 +1322,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected UPX unpacking functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1328,17 +1333,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1372,8 +1377,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -1382,8 +1387,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected OLE2 parsing functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1393,17 +1398,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1437,8 +1442,8 @@
       "product_status": {
         "known_affected": [
           "containd-management-0.1.17-through-0.1.23",
-          "containd-management-0.1.25-through-0.1.48",
-          "containd-engine-0.1.35-through-0.1.48"
+          "containd-management-0.1.25-through-0.1.49",
+          "containd-engine-0.1.35-through-0.1.49"
         ]
       },
       "threats": [
@@ -1447,8 +1452,8 @@
           "details": "Exposure requires AV enabled in ClamAV mode with HTTP upload or download scanning selected and an untrusted body reaching that inspection path. The HTTP gate streams complete bodies to clamd using INSTREAM, allowing crafted content to reach the affected XAR GZIP parsing functionality (denial of service). The combined appliance runs this engine path, and the standalone containd-engine also starts clamd and owns the HTTP scanning gate. This is a ClamAV scanning exposure, not a management API endpoint vulnerability.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
@@ -1458,17 +1463,17 @@
           "details": "In System > Services > Antivirus (/system/services/av), clear both Scan HTTP uploads and Scan HTTP downloads (services.av.httpUpload=false and services.av.httpDownload=false), or clear Enable AV/ICAP scanning (services.av.enabled=false). Save the candidate and commit it. Alternatively choose Mode: Remote scanner (ICAP) (services.av.mode=\"icap\") with an independently maintained, configured backend. Disabling inspection removes that protection; confirm the replacement backend is not vulnerable.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         },
         {
           "category": "none_available",
-          "details": "No fixed containd image is available. As checked on 2026-12-16, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
+          "details": "No fixed containd image is available. As checked on 2026-12-17, Wolfi secdb lists clamav-1.5 1.5.5-r0 as fixed for the newly added vulnerabilities, but the x86_64 and aarch64 package indexes at apk.cgr.dev/chainguard (the image repository) and packages.wolfi.dev/os publish only versions through 1.5.2-r7. A secdb fixed-version entry is not an available image update. A fixed containd image must ship the updated package.",
           "product_ids": [
             "containd-management-0.1.17-through-0.1.23",
-            "containd-management-0.1.25-through-0.1.48",
-            "containd-engine-0.1.35-through-0.1.48"
+            "containd-management-0.1.25-through-0.1.49",
+            "containd-engine-0.1.35-through-0.1.49"
           ]
         }
       ],
