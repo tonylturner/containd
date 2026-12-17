@@ -54,12 +54,25 @@ func dnsCounterServer(t *testing.T) (int, func(), *atomic.Bool) {
 func TestRenderDnsmasq(t *testing.T) {
 	cfg := config.DNSConfig{ListenPort: 5353, CacheEntries: 512, UpstreamServers: []string{"1.1.1.1", "192.0.2.1@5354", "2001:db8::1", "2001:db8::2@54"}}
 	out := renderDnsmasq(cfg)
-	for _, want := range []string{"port=5353\n", "cache-size=512\n", "no-resolv\n", "server=1.1.1.1\n", "server=192.0.2.1#5354\n", "server=2001:db8::1\n", "server=2001:db8::2#54\n", "user=\n", "pid-file=\n", "log-facility=-\n", "keep-in-foreground\n", "listen-address=0.0.0.0\n", "bind-interfaces\n"} {
+	for _, want := range []string{"port=5353\n", "cache-size=512\n", "no-resolv\n", "server=1.1.1.1\n", "server=192.0.2.1#5354\n", "server=2001:db8::1\n", "server=2001:db8::2#54\n", "user=\n", "pid-file=\n", "log-facility=-\n", "keep-in-foreground\n", "interface=*\n"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("missing %q in %s", want, out)
 		}
 	}
 	defaults := renderDnsmasq(config.DNSConfig{})
+	if !strings.Contains(defaults, "port=53\n") {
+		t.Fatalf("missing default DNS port: %s", defaults)
+	}
+	for name, rendered := range map[string]string{"defaults": defaults, "configured": out} {
+		if !strings.Contains(rendered, "\ninterface=*\n") {
+			t.Fatalf("%s missing all-interface selector: %s", name, rendered)
+		}
+		for _, forbidden := range []string{"bind-interfaces", "bind-dynamic", "listen-address=", "local-service"} {
+			if strings.Contains(rendered, forbidden) {
+				t.Fatalf("%s restricts wildcard DNS with %q: %s", name, forbidden, rendered)
+			}
+		}
+	}
 	for _, forbidden := range []string{"no-resolv", "server=", "cache-size=", "dhcp-", "enable-tftp", "enable-ra", "dnssec"} {
 		if strings.Contains(defaults, forbidden) {
 			t.Fatalf("unexpected %q in defaults: %s", forbidden, defaults)

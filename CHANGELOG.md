@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.49] - 2026-12-17
+
+### Fixed
+
+- DNS replies use the queried address, including secondary addresses and
+  addresses or interfaces added after startup. DNS now also answers on IPv6
+  addresses, with admission governed by the same firewall zone rules as IPv4.
+
+### Security
+
+- Advisory `containd-2026-003` revision 8: both images still ship Wolfi
+  ClamAV 1.5.2-r7, so 0.1.49 remains affected when ClamAV-mode HTTP scanning
+  is enabled. The workarounds are unchanged. As checked on 2026-12-17, neither
+  architecture's package index publishes a fixed package. Release-scoped scan
+  acceptance now covers 0.1.42–0.1.49 and expires at `0.1.50-0`;
+  CSAF/VEX still reports `known_affected`.
+
 ## [0.1.48] - 2026-12-16
 
 ### Changed
@@ -3049,7 +3066,8 @@ these changes.
 - Schedule predicate evaluation is allocation-free.
 - TCP reassembler uses pre-allocated segment buffers.
 
-[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.48...HEAD
+[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.49...HEAD
+[0.1.49]: https://github.com/tonylturner/containd/compare/v0.1.48...v0.1.49
 [0.1.48]: https://github.com/tonylturner/containd/compare/v0.1.47...v0.1.48
 [0.1.47]: https://github.com/tonylturner/containd/compare/v0.1.46...v0.1.47
 [0.1.46]: https://github.com/tonylturner/containd/compare/v0.1.45...v0.1.46
