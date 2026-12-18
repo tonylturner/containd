@@ -166,7 +166,7 @@ type SyslogForwarder struct {
 type DNSConfig struct {
 	Enabled         bool     `json:"enabled"`
 	ListenPort      int      `json:"listenPort,omitempty"`      // default 53
-	ListenZones     []string `json:"listenZones,omitempty"`     // zones to listen on (future L3 binding)
+	ListenZones     []string `json:"listenZones,omitempty"`     // firewall ingress admission; empty allows every interface
 	UpstreamServers []string `json:"upstreamServers,omitempty"` // forwarders; empty uses /etc/resolv.conf
 	CacheEntries    int      `json:"cacheEntries,omitempty"`    // entry count, 0 uses dnsmasq default
 }

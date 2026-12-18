@@ -201,8 +201,8 @@ func ScanCIDR(raw string) (netip.Prefix, error) {
 	return p.Masked(), nil
 }
 
-// ZoneDevices maps each zone to the kernel device names of its interfaces,
-// sorted: the bound device, or the logical name of an unbound interface.
+// ZoneDevices maps each zone to its sorted configured kernel interface names,
+// including devices that are not currently attached.
 func ZoneDevices(ifaces []Interface) map[string][]string {
 	out := map[string][]string{}
 	for _, iface := range ifaces {
