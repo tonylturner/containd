@@ -10,7 +10,7 @@ import { useConfigRefresh } from "../../../../lib/use-config-refresh";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
-import { api, type DNSConfig, type ServicesStatus } from "../../../../lib/api";
+import { api, type DNSConfig, type ServicesStatus, type Zone } from "../../../../lib/api";
 import { ServiceFaultBanner } from "../../../../components/ServiceFaultBanner";
 import { Shell } from "../../../../components/Shell";
 import { SaveStateLine } from "../../../../components/SaveStateLine";
@@ -21,12 +21,15 @@ import { InfoTip } from "../../../../components/InfoTip";
 import { ServiceStatusStrip } from "../service-presentation";
 import { Disclosure } from "../../../../components/Disclosure";
 import { Card } from "../../../../components/Card";
+import { zoneLabel } from "../../../../lib/zones";
 
 export default function DNSPage() {
   const isAdmin = useIsAdmin();
   const canEdit = isAdmin;
   const { canSave, loadError, checkLoaded } = useConfigLoad();
   const [servicesStatus, setServicesStatus] = useState<ServicesStatus | null>(null);
+  const [zones, setZones] = useState<Zone[] | null>(null);
+  const [unconfiguredZones, setUnconfiguredZones] = useState<string[]>([]);
   const status = servicesStatus?.dns ?? null;
   const { conflictProps, editor, cfg, setCfg, readConfig: adoptConfig, write, text, setText } = useConfigEditor<DNSConfig>({
     enabled: false,
@@ -42,10 +45,15 @@ export default function DNSPage() {
   const { loading, refresh } = useAsyncRefresh(useCallback(async ({ keepEdits = true }: { keepEdits?: boolean } = {}) => {
     const svc = await api.getServicesStatus();
     setServicesStatus(svc);
-    const sSnapshot = await api.getDNS();
+    const [sSnapshot, zoneSnapshot] = await Promise.all([api.getDNS(), api.listZones()]);
     const s = (sSnapshot?.data ?? null);
     if (!checkLoaded(s)) return;
     setError(null);
+    const zoneList = zoneSnapshot?.data ?? null;
+    setZones(zoneList);
+    setUnconfiguredZones(zoneList
+      ? (s.listenZones ?? []).filter((name) => !zoneList.some((zone) => zone.name === name))
+      : []);
     adoptConfig({ data: s, revision: sSnapshot?.revision ?? "" }, keepEdits);
     setLastUpdated(new Date());
   }, [adoptConfig, checkLoaded]));
@@ -61,6 +69,14 @@ export default function DNSPage() {
   }, [autoRefresh, refresh]);
 
   const upstreamText = text("upstreamServers", (cfg.upstreamServers ?? []).join("\n"));
+  const configuredZoneNames = new Set((zones ?? []).map((zone) => zone.name));
+  const missingZoneNames = Array.from(new Set([
+    ...unconfiguredZones,
+    ...(cfg.listenZones ?? []).filter((name) => !configuredZoneNames.has(name)),
+  ]));
+  const zoneChoices = (zones ?? []).map((zone) => ({ name: zone.name, label: zoneLabel(zone) })).concat(
+    missingZoneNames.map((name) => ({ name, label: zones === null ? name : `${name} (not configured)` })),
+  );
 
   async function onSave() {
     if (!canEdit || !canSave || loading) return;
@@ -70,8 +86,8 @@ export default function DNSPage() {
       failure: "Failed to save DNS settings.",
     });
     if (!saved) return;
-    if (!saved.ok) setError(revisionError(saved));
     await refresh();
+    if (!saved.ok) setError(revisionError(saved));
   }
 
   return (
@@ -118,7 +134,7 @@ export default function DNSPage() {
         </div>
       )}
       {error && (
-        <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+        <div role="alert" className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
           {error}
         </div>
       )}
@@ -151,8 +167,43 @@ export default function DNSPage() {
               className="h-4 w-4"
             />
             Enable DNS resolver
-            <InfoTip label="Listen on IPv4 wildcard; firewall listen zones control client access." />
+            <InfoTip label="DNS listens on wildcard IPv4 and IPv6 addresses; firewall listen zones control client access." />
           </label>
+
+          <fieldset className="md:col-span-2">
+            <legend className="flex items-center gap-2 text-xs uppercase tracking-wide text-(--text-muted)">
+              Listen zones
+            </legend>
+            <p id="dns-listen-zones-help" className="mt-1 max-w-4xl text-xs text-(--text-muted)">
+              Zones whose interfaces may send DNS queries to containd (UDP and TCP, IPv4 and IPv6). Empty means every interface. Enforced by the firewall; when the firewall is not enforcing, DNS answers every zone. Loopback is always allowed. Changes apply to new queries; existing flows are not cut.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-(--text)">
+              {zoneChoices.map((zone) => (
+                <label key={zone.name} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={(cfg.listenZones ?? []).includes(zone.name)}
+                    disabled={!canEdit || !canSave}
+                    aria-describedby="dns-listen-zones-help"
+                    onChange={(e) => setCfg((c) => ({
+                      ...c,
+                      listenZones: e.target.checked
+                        ? [...(c.listenZones ?? []), zone.name]
+                        : (c.listenZones ?? []).filter((name) => name !== zone.name),
+                    }))}
+                    className="h-4 w-4"
+                  />
+                  {zone.label}
+                </label>
+              ))}
+            </div>
+            {canSave && (cfg.listenZones ?? []).length === 0 && (
+              <p role="status" className="mt-2 text-xs text-(--text)">Every interface</p>
+            )}
+            {canSave && (zones === null
+              ? <p className="mt-1 text-xs text-(--text-dim)">Zone inventory unavailable; saved selections are unchanged.</p>
+              : zones.length === 0 && <p className="mt-1 text-xs text-(--text-dim)">No configured zones are available to select.</p>)}
+          </fieldset>
 
           <div className="md:col-span-2">
             <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-(--text-muted)">
