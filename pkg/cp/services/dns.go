@@ -102,6 +102,10 @@ func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
 		return fmt.Errorf("dnsmasq binary not found; set CONTAIND_DNSMASQ_PATH or install dnsmasq")
 	}
 
+	m.mu.Lock()
+	sameDaemonConfig := renderDnsmasq(m.lastCfg) == renderDnsmasq(cfg)
+	daemonRunning := m.running && processLive(m.cmd, m.done)
+	m.mu.Unlock()
 	if err := publishDaemonFiles(ctx, daemonFile{path: path, body: []byte(renderDnsmasq(cfg)), check: m.checkConfig}); err != nil {
 		return serviceConfigError(config.ServiceDNS, err)
 	}
@@ -112,12 +116,14 @@ func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
 	m.mu.Unlock()
 
 	if m.Supervise && m.DnsmasqPath != "" {
-		if err := m.startOrRestart(path); err != nil {
-			m.mu.Lock()
-			m.lastError = err.Error()
-			m.mu.Unlock()
-			m.emit("service.dns.start_failed", map[string]any{"error": err.Error(), "error_count": 1})
-			return err
+		if !sameDaemonConfig || !daemonRunning {
+			if err := m.startOrRestart(path); err != nil {
+				m.mu.Lock()
+				m.lastError = err.Error()
+				m.mu.Unlock()
+				m.emit("service.dns.start_failed", map[string]any{"error": err.Error(), "error_count": 1})
+				return err
+			}
 		}
 		if err := m.waitListener(ctx, cfg.ListenPort); err != nil {
 			m.mu.Lock()

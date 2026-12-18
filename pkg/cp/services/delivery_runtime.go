@@ -13,7 +13,7 @@ import (
 func serviceOwnerInput(s config.ServicesConfig, name protection.SubsystemName) any {
 	switch name {
 	case protection.SubsystemDNS:
-		return s.DNS
+		return dnsDaemonConfig(s.DNS)
 	case protection.SubsystemNTP:
 		return s.NTP
 	case protection.SubsystemSyslog:
@@ -28,6 +28,12 @@ func serviceOwnerInput(s config.ServicesConfig, name protection.SubsystemName) a
 		return s.DHCP
 	}
 	return nil
+}
+
+// dnsDaemonConfig excludes firewall-owned policy from the DNS daemon identity.
+func dnsDaemonConfig(cfg config.DNSConfig) config.DNSConfig {
+	cfg.ListenZones = nil
+	return cfg
 }
 
 func processLive(cmd *exec.Cmd, done <-chan struct{}) bool {
@@ -50,7 +56,7 @@ func (m *Manager) ownerRuntime(name protection.SubsystemName, enabled bool) (str
 	switch name {
 	case protection.SubsystemDNS:
 		m.DNS.mu.Lock()
-		cfg = m.DNS.lastCfg
+		cfg = dnsDaemonConfig(m.DNS.lastCfg)
 		port := m.DNS.lastCfg.ListenPort
 		live = m.DNS.lastCfg.Enabled == enabled && ((!enabled && m.DNS.cmd == nil) ||
 			(enabled && m.DNS.running && processLive(m.DNS.cmd, m.DNS.done)))

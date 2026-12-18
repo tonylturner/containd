@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Isolated live DNS ingress/reply-source checks. Requires Go, Docker Compose and jq.
-# Uses the published appliance plus dnsmasq for runtime dependencies; builds
-# today's Go backend into a unique image. No public DNS or host ports are used.
+# Isolated live DNS ingress/reply-source checks. Requires Docker Compose and jq.
+# Builds the real management image from the smoke compose definition, with a
+# unique tag. No public DNS or host ports are used.
 set -euo pipefail
 
 ROOT=$(git rev-parse --show-toplevel)
 mkdir -p "$ROOT/build"
 WORK_DIR=$(mktemp -d "$ROOT/build/dns-zones.XXXXXX")
 SMOKE_PROJECT="dns-zones-$(date +%s)-$$"
+IMAGE="containd/dns-zones:$SMOKE_PROJECT"
 COMPOSE_FILE="$ROOT/deploy/docker-compose.smoke.yml:$WORK_DIR/compose.yml"
-RUNTIME_IMAGE=${DNS_SMOKE_RUNTIME_IMAGE:-ghcr.io/tonylturner/containd:latest}
 # shellcheck source=scripts/smoke-lib.sh
 source "$ROOT/scripts/smoke-lib.sh"
 # shellcheck source=scripts/config-revision.sh
@@ -20,24 +20,17 @@ cleanup() {
   trap - EXIT
   compose logs --no-color >"$WORK_DIR/compose.log" 2>&1 || rc=2
   compose down --volumes --remove-orphans >"$WORK_DIR/cleanup.log" 2>&1 || rc=2
+  if docker image inspect "$IMAGE" >/dev/null 2>&1; then
+    docker image rm "$IMAGE" >/dev/null || rc=2
+  fi
   echo "DNS smoke exit=$rc; diagnostics: $WORK_DIR"
   exit "$rc"
 }
 trap cleanup EXIT
-for tool in go docker jq; do
+for tool in docker jq; do
   command -v "$tool" >/dev/null
 done
 mkdir -p "$WORK_DIR/data"
-ARCH=$(docker info --format '{{.Architecture}}')
-case "$ARCH" in
-  aarch64 | arm64) ARCH=arm64 ;;
-  x86_64 | amd64) ARCH=amd64 ;;
-  *) echo "Unsupported Docker architecture: $ARCH" >&2; exit 2 ;;
-esac
-GOFLAGS=-mod=mod GOOS=linux GOARCH="$ARCH" CGO_ENABLED=0 go build -o "$WORK_DIR/containd" ./cmd/containd
-printf 'FROM %s\nUSER root\nRUN apk add --no-cache dnsmasq\nCOPY containd /usr/bin/containd\n' \
-  "$RUNTIME_IMAGE" >"$WORK_DIR/Dockerfile"
-docker build -t "containd/dns-zones:$SMOKE_PROJECT" "$WORK_DIR"
 
 # Random private prefixes; Docker rejects overlap rather than touching existing
 # networks. All three networks have deterministic IPv4 and IPv6 destinations.
@@ -46,7 +39,7 @@ V6=$(printf '%x' "$OCTET")
 cat >"$WORK_DIR/compose.yml" <<EOF
 services:
   engine:
-    image: containd/dns-zones:$SMOKE_PROJECT
+    image: $IMAGE
     ports: !reset []
     volumes: !override
       - $WORK_DIR/data:/data
@@ -194,7 +187,7 @@ with socket.socket(family, kind) as s:
     assert reply.endswith(socket.inet_aton("192.0.2.123")), reply.hex()
     print(f"PASS allow {proto} {addr}: deterministic answer, matching source")
 PY
-compose up -d --no-build engine lan_client wan_server late_client upstream control
+compose up -d --build engine lan_client wan_server late_client upstream control
 # Stream local request files into in-container curl; response revisions stay local.
 inside_curl() {
   local args=(--max-time 30 --connect-timeout 5) arg file=""

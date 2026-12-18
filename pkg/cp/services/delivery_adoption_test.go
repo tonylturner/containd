@@ -71,6 +71,63 @@ func TestDeliveryFreshAttemptAdoptsLiveProcesses(t *testing.T) {
 	}
 }
 
+func TestDNSListenZoneChangeKeepsDaemonDeliveryAndRuntime(t *testing.T) {
+	port, _, _ := dnsCounterServer(t)
+	dns := NewDNSManager(t.TempDir())
+	dns.DnsmasqPath = managedDaemonScript(t)
+	m := &Manager{DNS: dns}
+	t.Cleanup(func() { _ = dns.stopLocked() })
+
+	cfg := config.ServicesConfig{DNS: config.DNSConfig{
+		Enabled: true, ListenPort: port, ListenZones: []string{"lan"},
+	}}
+	meta := deliveryTestMeta()
+	first, err := m.ApplyDelivery(context.Background(), meta, cfg, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstOutcome := outcomeFor(t, first, protection.SubsystemDNS)
+	if firstOutcome.Acknowledged == nil || firstOutcome.Attempt != 1 {
+		t.Fatalf("initial delivery: %+v", firstOutcome)
+	}
+	pid, lastStart := dns.Status()["pid"], dns.Status()["last_start"]
+
+	meta.ApplyID += "-scope"
+	meta.RunningRevision += "-scope"
+	cfg.DNS.ListenZones = []string{"wan"}
+	changed, err := m.ApplyDelivery(context.Background(), meta, cfg, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := outcomeFor(t, changed, protection.SubsystemDNS)
+	if out.Acknowledged == nil || out.Acknowledged.Metadata != meta || out.Attempt != firstOutcome.Attempt {
+		t.Fatalf("zone-only delivery was not adopted: %+v", out)
+	}
+	if len(changed.Effective.DNS.ListenZones) != 1 || changed.Effective.DNS.ListenZones[0] != "wan" {
+		t.Fatalf("effective scope not updated: %+v", changed.Effective.DNS.ListenZones)
+	}
+	if dns.Status()["pid"] != pid || dns.Status()["last_start"] != lastStart {
+		t.Fatal("zone-only delivery restarted dnsmasq")
+	}
+
+	// Refresh paths may call Apply directly. The manager must update its
+	// reported config without restarting, and runtime convergence must ignore
+	// the firewall-owned scope when confirming the daemon identity.
+	if err := dns.Apply(context.Background(), cfg.DNS); err != nil {
+		t.Fatal(err)
+	}
+	if current := dns.Current().ListenZones; len(current) != 1 || current[0] != "wan" {
+		t.Fatalf("manager did not report the current scope: %v", current)
+	}
+	if dns.Status()["pid"] != pid || dns.Status()["last_start"] != lastStart {
+		t.Fatal("direct scope-only apply restarted dnsmasq")
+	}
+	out = outcomeFor(t, DeliveryResult{Outcomes: m.DeliveryOutcomes()}, protection.SubsystemDNS)
+	if out.Acknowledged == nil || out.Fault != nil || out.Acknowledged.Metadata != meta {
+		t.Fatalf("scope-only refresh invalidated runtime convergence: %+v", out)
+	}
+}
+
 func TestDeliveryFreshAttemptPreservesOutstandingFault(t *testing.T) {
 	m := &Manager{DNS: NewDNSManager(t.TempDir())}
 	cfg := config.ServicesConfig{DNS: config.DNSConfig{Enabled: true}}

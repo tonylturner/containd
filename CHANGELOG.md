@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Document DNS listen zones as firewall ingress admission for UDP/TCP over IPv4
   and IPv6: empty allows every interface, loopback is always allowed, and
   tightening affects new queries only. Without enforcement, DNS answers every zone.
+- DNS listen-zone changes update firewall admission without restarting dnsmasq.
 
 ## [0.1.49] - 2026-12-17
 
