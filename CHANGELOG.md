@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade the UI to Next.js 16.5.3 and disable its development indicator, which
+  overlapped the sidebar menu during local browser tests.
+
 ## [0.1.49] - 2026-12-17
 
 ### Fixed
