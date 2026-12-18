@@ -5,6 +5,7 @@ package services
 
 import (
 	"context"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -65,5 +66,31 @@ func TestDNSManagerValidate(t *testing.T) {
 				t.Fatalf("Validate() error = %v, want substring %q", err, tt.wantErr)
 			}
 		})
+	}
+}
+
+func TestDNSManagerInventoryFreeScope(t *testing.T) {
+	for _, enabled := range []bool{false, true} {
+		for _, name := range []string{"not in inventory é", "", " \t"} {
+			mgr := NewDNSManager(t.TempDir())
+			mgr.DnsmasqPath, mgr.Supervise = "", false
+			cfg := config.DNSConfig{Enabled: enabled, ListenZones: []string{name}}
+			for _, method := range []struct {
+				name string
+				call func(context.Context, config.DNSConfig) error
+			}{{"Validate", mgr.Validate}, {"Apply", mgr.Apply}} {
+				err := method.call(context.Background(), cfg)
+				if name == "not in inventory é" {
+					if err != nil {
+						t.Fatalf("%s enabled=%v required inventory: %v", method.name, enabled, err)
+					}
+				} else if err == nil || !strings.Contains(err.Error(), "services.dns.listenZones") {
+					t.Fatalf("%s accepted blank %q: %v", method.name, name, err)
+				}
+			}
+			if name == "not in inventory é" && !reflect.DeepEqual(cfg.ListenZones, mgr.Current().ListenZones) {
+				t.Fatal("runtime preflight cleared desired scope")
+			}
+		}
 	}
 }

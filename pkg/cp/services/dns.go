@@ -74,7 +74,7 @@ func newDNSLogger() *zap.SugaredLogger {
 }
 
 func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
-	if err := validateDaemonService(config.ServicesConfig{DNS: cfg}); err != nil {
+	if err := checkDNSConfig(cfg); err != nil {
 		return err
 	}
 	m.applyMu.Lock()
@@ -132,7 +132,7 @@ func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
 }
 
 func (m *DNSManager) Validate(ctx context.Context, cfg config.DNSConfig) error {
-	if err := validateDaemonService(config.ServicesConfig{DNS: cfg}); err != nil {
+	if err := checkDNSConfig(cfg); err != nil {
 		return err
 	}
 	if !cfg.Enabled {
@@ -148,6 +148,18 @@ func (m *DNSManager) Validate(ctx context.Context, cfg config.DNSConfig) error {
 
 func (m *DNSManager) checkConfig(ctx context.Context, path string) error {
 	return checkDaemon(ctx, m.DnsmasqPath, "--test", "--conf-file="+path)
+}
+
+func checkDNSConfig(cfg config.DNSConfig) error {
+	// The store checks membership; runtime managers have no zone inventory.
+	for _, name := range cfg.ListenZones {
+		if err := config.ValidateDNSListenZone(name); err != nil {
+			return serviceConfigError(config.ServiceDNS, err)
+		}
+	}
+	structural := cfg
+	structural.ListenZones = nil
+	return validateDaemonService(config.ServicesConfig{DNS: structural})
 }
 
 func (m *DNSManager) Current() config.DNSConfig {
