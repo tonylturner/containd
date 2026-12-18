@@ -215,7 +215,7 @@ export default function DNSPage() {
               value={upstreamText}
               disabled={!canEdit || !canSave}
               onChange={(e) => setText("upstreamServers", e.target.value)}
-              placeholder="1.1.1.1\n8.8.8.8"
+              placeholder={"1.1.1.1\n8.8.8.8"}
               className="mt-1 w-full input-industrial"
             />
           </div>
