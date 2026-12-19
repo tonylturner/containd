@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.51] - 2026-12-19
+
+### Security
+
+- Update the pinned Wolfi base to refresh installed base packages. Both 0.1.51
+  images ship glibc 2.44-r38, fixing CVE-2026-136270 (HIGH); 0.1.50 shipped
+  2.44-r32. The flaw needs a privileged (AT_SECURE) program; neither image
+  contains setuid or setgid binaries.
+- Advisory `containd-2026-003` revision 10: 0.1.51 still ships Wolfi ClamAV
+  1.5.2-r7 and remains affected when ClamAV-mode HTTP scanning is enabled.
+  Release-scoped scan acceptance now covers 0.1.42–0.1.51 and expires at
+  `0.1.52-0`; CSAF/VEX still reports `known_affected`.
+
 ## [0.1.50] - 2026-12-19
 
 ### Fixed
@@ -3094,7 +3107,8 @@ these changes.
 - Schedule predicate evaluation is allocation-free.
 - TCP reassembler uses pre-allocated segment buffers.
 
-[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.50...HEAD
+[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.51...HEAD
+[0.1.51]: https://github.com/tonylturner/containd/compare/v0.1.50...v0.1.51
 [0.1.50]: https://github.com/tonylturner/containd/compare/v0.1.49...v0.1.50
 [0.1.49]: https://github.com/tonylturner/containd/compare/v0.1.48...v0.1.49
 [0.1.48]: https://github.com/tonylturner/containd/compare/v0.1.47...v0.1.48
