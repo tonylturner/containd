@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
   // Next 14+ static export mode (replaces `next export`).
   output: "export",
   trailingSlash: true,
