@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.50] - 2026-12-19
+
 ### Fixed
 
 - Validate DNS listen-zone references against configured zones, including when
@@ -21,6 +23,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - DNS listen-zone changes update firewall admission without restarting dnsmasq.
 - Upgrade the UI to Next.js 16.5.3 and disable its development indicator, which
   overlapped the sidebar menu during local browser tests.
+
+### Security
+
+- Advisory `containd-2026-003` revision 9: both images still ship Wolfi
+  ClamAV 1.5.2-r7, so 0.1.50 remains affected when ClamAV-mode HTTP scanning
+  is enabled. The workarounds are unchanged. Wolfi moved the clamav-1.5 package
+  to Chainguard's enterprise packages on 2026-06-08, so the public package
+  indexes are not expected to publish a fix. The revision adds the Cisco CNA
+  score (7.5 HIGH) and upstream impact for CVE-2026-76422. Release-scoped scan
+  acceptance now covers 0.1.42–0.1.50 and expires at `0.1.51-0`;
+  CSAF/VEX still reports `known_affected`.
 
 ## [0.1.49] - 2026-12-17
 
@@ -3081,7 +3094,8 @@ these changes.
 - Schedule predicate evaluation is allocation-free.
 - TCP reassembler uses pre-allocated segment buffers.
 
-[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.49...HEAD
+[Unreleased]: https://github.com/tonylturner/containd/compare/v0.1.50...HEAD
+[0.1.50]: https://github.com/tonylturner/containd/compare/v0.1.49...v0.1.50
 [0.1.49]: https://github.com/tonylturner/containd/compare/v0.1.48...v0.1.49
 [0.1.48]: https://github.com/tonylturner/containd/compare/v0.1.47...v0.1.48
 [0.1.47]: https://github.com/tonylturner/containd/compare/v0.1.46...v0.1.47
