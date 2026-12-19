@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Update the pinned Wolfi base to refresh installed base packages. Both 0.1.51
+  images ship glibc 2.44-r38, fixing CVE-2026-136270 (HIGH); 0.1.50 shipped
+  2.44-r32. The flaw needs a privileged (AT_SECURE) program; neither image
+  contains setuid or setgid binaries.
+
 ## [0.1.50] - 2026-12-19
 
 ### Fixed

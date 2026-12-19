@@ -46,12 +46,12 @@ RUN mkdir -p /data/tls /data/ssh /data/logs /data/services /data/config-backups 
 # CI and release builds skip the envoy-deps and runtime layer caches
 # (no-cache-filters) to refresh packages added on top of that base.
 # Installed base packages move only with a digest bump, not apk add.
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS envoy-deps
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:08fde33c72c0d405d41a7176291e445d12572ce9adc8fe494aa0be6e92f826a5 AS envoy-deps
 RUN apk update && apk add --no-cache libstdc++
 
 FROM envoyproxy/envoy:v1.31.2 AS envoy-src
 
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS runtime
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:08fde33c72c0d405d41a7176291e445d12572ce9adc8fe494aa0be6e92f826a5 AS runtime
 
 # Install runtime packages: embedded services + troubleshooting tools.
 # NTP: chrony replaces openntpd (not available in Wolfi).

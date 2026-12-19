@@ -24,7 +24,7 @@ RUN version="${VERSION:-$(tr -d '\n' < VERSION 2>/dev/null || printf dev)}"; \
 # builds skip the layer cache (no-cache-filters) to refresh packages added on
 # top of the base. Installed base packages move only with a digest bump,
 # not apk add.
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd AS runtime
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:08fde33c72c0d405d41a7176291e445d12572ce9adc8fe494aa0be6e92f826a5 AS runtime
 
 RUN apk update && apk add --no-cache ca-certificates-bundle clamav nftables && rm -rf /var/cache/apk/*
 
