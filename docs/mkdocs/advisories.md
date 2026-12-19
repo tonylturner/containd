@@ -13,6 +13,7 @@ artifacts.
 | [containd-2026-002](https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-002.json) | Forged audit actors and source provenance through untrusted X-User and X-Source headers | LOW (X-User CVSS 3.1: 2.7; X-Source not scored) | v0.1.42 (X-User); v0.1.43 (X-Source) |
 | [containd-2026-003](https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-003.json) | Seventeen bundled ClamAV vulnerabilities exposed by HTTP antivirus scanning | HIGH overall (original seven: Cisco CNA CVSS 3.1: 7.5; additions: nine HIGH and one MEDIUM in Trivy) | None available; workarounds below |
 | [containd-2026-004](https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-004.json) | Uninspected Modbus and DNP3 traffic bypasses enforce-mode predicates | HIGH (CVSS 3.1: 7.5) | v0.1.44 |
+| [containd-2026-005](https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-005.json) | Six Go standard-library and x/net CVEs (five HIGH, one MEDIUM) | HIGH overall | v0.1.48 |
 
 Use the advisory JSON for affected products/versions, remediation, references,
 and revision history. A project identifier can exist before a CVE/GHSA is

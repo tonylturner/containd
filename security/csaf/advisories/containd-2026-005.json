@@ -1,0 +1,432 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "lang": "en-US",
+    "title": "Go standard library and golang.org/x/net vulnerabilities",
+    "publisher": {
+      "category": "vendor",
+      "contact_details": "Email tony@defendics.com and follow the disclosure process in https://github.com/tonylturner/containd/blob/main/SECURITY.md",
+      "issuing_authority": "The containd project publishes a CSAF VEX document for each release and CSAF security advisories for confirmed vulnerabilities that affect the containd codebase, official container images, and directly maintained release artifacts.",
+      "name": "containd project",
+      "namespace": "https://github.com/tonylturner/containd"
+    },
+    "aggregate_severity": {
+      "namespace": "https://www.first.org/cvss/v3.1",
+      "text": "HIGH"
+    },
+    "tracking": {
+      "id": "containd-2026-005",
+      "status": "final",
+      "version": "1",
+      "initial_release_date": "2026-12-18T00:00:00Z",
+      "current_release_date": "2026-12-18T00:00:00Z",
+      "revision_history": [
+        {
+          "number": "1",
+          "date": "2026-12-18T00:00:00Z",
+          "summary": "Initial publication of six Go standard-library and x/net CVEs, the evidenced affected release range, and the 0.1.48 fix."
+        }
+      ]
+    },
+    "notes": [
+      {
+        "category": "summary",
+        "title": "Summary",
+        "text": "Both the combined management appliance and standalone engine in releases 0.1.32 through 0.1.47 were built with vulnerable Go 1.26 and golang.org/x/net versions. The six issues include five rated HIGH and one MEDIUM in the 0.1.48 changelog. Upgrade to 0.1.48 or later."
+      },
+      {
+        "category": "general",
+        "title": "Version evidence and limits",
+        "text": "Tag history shows both Docker builders use Go 1.26.9 in v0.1.32 and v0.1.33, and Go 1.26.10 in v0.1.34 through v0.1.47. The go.mod directive moves from 1.25.13 in v0.1.31 to 1.26.9 in v0.1.32. golang.org/x/net is v0.60.0 in v0.1.32 through v0.1.42 and v0.62.0 in v0.1.43 through v0.1.47. The 0.1.48 tag updates both builders to Go 1.26.12 and x/net to v0.64.0. These are the earliest tagged releases found with the affected Go 1.26 toolchain versions and the last release before those fixes. Earlier tags use Go 1.25.x and older x/net releases; the earliest product release affected by these CVEs was not established for those tags, so this advisory does not assert that earlier releases are unaffected or extend the affected range to them. The 0.1.49 tag also uses the fixed dependency versions, but this advisory does not mark 0.1.49 fixed."
+      },
+      {
+        "category": "general",
+        "title": "Reachability assessment",
+        "text": "govulncheck v1.11.0 against the v0.1.47 source and ./cmd/... reported reachable vulnerable symbols for all six CVEs. The trace evidence is recorded with each CVE below. This is static symbol reachability, not a claim that every vulnerable path is enabled or attacker-controlled in every deployment."
+      }
+    ],
+    "references": [
+      {
+        "category": "self",
+        "summary": "This advisory",
+        "url": "https://github.com/tonylturner/containd/blob/main/security/csaf/advisories/containd-2026-005.json"
+      },
+      {
+        "category": "external",
+        "summary": "Release that updates the Go toolchain and x/net",
+        "url": "https://github.com/tonylturner/containd/commit/ab99cf24"
+      },
+      {
+        "category": "external",
+        "summary": "Dependency versions in the last affected release",
+        "url": "https://github.com/tonylturner/containd/blob/v0.1.47/go.mod"
+      },
+      {
+        "category": "external",
+        "summary": "Management image Go builder in the last affected release",
+        "url": "https://github.com/tonylturner/containd/blob/v0.1.47/build/Dockerfile.mgmt"
+      },
+      {
+        "category": "external",
+        "summary": "Engine image Go builder in the last affected release",
+        "url": "https://github.com/tonylturner/containd/blob/v0.1.47/build/Dockerfile.engine"
+      },
+      {
+        "category": "external",
+        "summary": "Go security release announcement",
+        "url": "https://groups.google.com/g/golang-announce/c/m-SiZ8ZdQyI"
+      }
+    ]
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "product_name",
+        "name": "containd",
+        "branches": [
+          {
+            "category": "product_version_range",
+            "name": "vers:semver/>=0.1.32|<=0.1.47",
+            "product": {
+              "product_id": "containd-management-0.1.32-through-0.1.47",
+              "name": "containd management releases 0.1.32 through 0.1.47"
+            }
+          },
+          {
+            "category": "product_version",
+            "name": "0.1.48",
+            "product": {
+              "product_id": "containd-0.1.48",
+              "name": "containd management 0.1.48"
+            }
+          }
+        ]
+      },
+      {
+        "category": "product_name",
+        "name": "containd-engine",
+        "branches": [
+          {
+            "category": "product_version_range",
+            "name": "vers:semver/>=0.1.32|<=0.1.47",
+            "product": {
+              "product_id": "containd-engine-0.1.32-through-0.1.47",
+              "name": "containd-engine releases 0.1.32 through 0.1.47"
+            }
+          },
+          {
+            "category": "product_version",
+            "name": "0.1.48",
+            "product": {
+              "product_id": "containd-engine-0.1.48",
+              "name": "containd-engine 0.1.48"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "title": "Excessive CPU consumption in IDNA processing in net/http",
+      "cve": "CVE-2026-97044",
+      "ids": [
+        {
+          "system_name": "Go Vulnerability Database",
+          "text": "GO-2026-7051"
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "title": "Description",
+          "text": "Go's net/http package could consume excessive CPU converting long invalid Unicode hostnames to ASCII because IDNA labels were not size-bounded. The fix checks label length before conversion."
+        },
+        {
+          "category": "general",
+          "title": "Reachability",
+          "text": "govulncheck traced containd.runHealthcheck through http.Client.Do to the vulnerable net/http.idnaASCII symbol. It found the x/net module version but no reachable vulnerable golang.org/x/net/idna symbol."
+        }
+      ],
+      "product_status": {
+        "known_affected": [
+          "containd-management-0.1.32-through-0.1.47",
+          "containd-engine-0.1.32-through-0.1.47"
+        ],
+        "fixed": [
+          "containd-0.1.48",
+          "containd-engine-0.1.48"
+        ]
+      },
+      "references": [
+        {
+          "category": "external",
+          "summary": "Go Vulnerability Database entry GO-2026-7051",
+          "url": "https://pkg.go.dev/vuln/GO-2026-7051"
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade the combined management appliance and standalone engine to 0.1.48 or later.",
+          "product_ids": [
+            "containd-management-0.1.32-through-0.1.47",
+            "containd-engine-0.1.32-through-0.1.47"
+          ],
+          "url": "https://github.com/tonylturner/containd/releases/tag/v0.1.48"
+        }
+      ]
+    },
+    {
+      "title": "Excessive CPU usage in ReverseProxy when forwarding many trailers",
+      "cve": "CVE-2026-97047",
+      "ids": [
+        {
+          "system_name": "Go Vulnerability Database",
+          "text": "GO-2026-7052"
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "title": "Description",
+          "text": "A malicious backend returning a very large number of trailers could cause excessive CPU use due to inefficient trailer deduplication in the net/http server and ReverseProxy."
+        },
+        {
+          "category": "general",
+          "title": "Reachability",
+          "text": "govulncheck reported reachable vulnerable symbols in both the standard library and x/net/http2, including responseWriterState.writeChunk. One reported x/net trace runs from containd.main through fmt.Printf to that HTTP/2 symbol."
+        }
+      ],
+      "product_status": {
+        "known_affected": [
+          "containd-management-0.1.32-through-0.1.47",
+          "containd-engine-0.1.32-through-0.1.47"
+        ],
+        "fixed": [
+          "containd-0.1.48",
+          "containd-engine-0.1.48"
+        ]
+      },
+      "references": [
+        {
+          "category": "external",
+          "summary": "Go Vulnerability Database entry GO-2026-7052",
+          "url": "https://pkg.go.dev/vuln/GO-2026-7052"
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade the combined management appliance and standalone engine to 0.1.48 or later.",
+          "product_ids": [
+            "containd-management-0.1.32-through-0.1.47",
+            "containd-engine-0.1.32-through-0.1.47"
+          ],
+          "url": "https://github.com/tonylturner/containd/releases/tag/v0.1.48"
+        }
+      ]
+    },
+    {
+      "title": "Excessive allocations in media type parsing",
+      "cve": "CVE-2026-97048",
+      "ids": [
+        {
+          "system_name": "Go Vulnerability Database",
+          "text": "GO-2026-7037"
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "title": "Description",
+          "text": "A crafted Content-Type or Content-Disposition header with many unused RFC 2231 continuation parameters could cause excessive allocations while parsing net/http request forms, ReverseProxy requests, or multipart data."
+        },
+        {
+          "category": "general",
+          "title": "Reachability",
+          "text": "govulncheck traced vulnerable form-parsing symbols from the command packages, including Request.FormFile, MultipartReader, and ParseMultipartForm in the PCAP upload and antivirus upload handlers."
+        }
+      ],
+      "product_status": {
+        "known_affected": [
+          "containd-management-0.1.32-through-0.1.47",
+          "containd-engine-0.1.32-through-0.1.47"
+        ],
+        "fixed": [
+          "containd-0.1.48",
+          "containd-engine-0.1.48"
+        ]
+      },
+      "references": [
+        {
+          "category": "external",
+          "summary": "Go Vulnerability Database entry GO-2026-7037",
+          "url": "https://pkg.go.dev/vuln/GO-2026-7037"
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade the combined management appliance and standalone engine to 0.1.48 or later.",
+          "product_ids": [
+            "containd-management-0.1.32-through-0.1.47",
+            "containd-engine-0.1.32-through-0.1.47"
+          ],
+          "url": "https://github.com/tonylturner/containd/releases/tag/v0.1.48"
+        }
+      ]
+    },
+    {
+      "title": "Large Content-Disposition headers can pin memory",
+      "cve": "CVE-2026-97049",
+      "ids": [
+        {
+          "system_name": "Go Vulnerability Database",
+          "text": "GO-2026-7039"
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "title": "Description",
+          "text": "A long Content-Disposition header containing a small field name or file name could pin the entire header in memory while only the parsed names counted against multipart parsing limits."
+        },
+        {
+          "category": "general",
+          "title": "Reachability",
+          "text": "govulncheck traced vulnerable multipart.Part.FileName, Part.FormName, and Reader.ReadForm symbols through the antivirus upload and PCAP upload handlers."
+        }
+      ],
+      "product_status": {
+        "known_affected": [
+          "containd-management-0.1.32-through-0.1.47",
+          "containd-engine-0.1.32-through-0.1.47"
+        ],
+        "fixed": [
+          "containd-0.1.48",
+          "containd-engine-0.1.48"
+        ]
+      },
+      "references": [
+        {
+          "category": "external",
+          "summary": "Go Vulnerability Database entry GO-2026-7039",
+          "url": "https://pkg.go.dev/vuln/GO-2026-7039"
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade the combined management appliance and standalone engine to 0.1.48 or later.",
+          "product_ids": [
+            "containd-management-0.1.32-through-0.1.47",
+            "containd-engine-0.1.32-through-0.1.47"
+          ],
+          "url": "https://github.com/tonylturner/containd/releases/tag/v0.1.48"
+        }
+      ]
+    },
+    {
+      "title": "HTTPS proxy HTTP/2 connection pooled under target authority",
+      "cve": "CVE-2026-97053",
+      "ids": [
+        {
+          "system_name": "Go Vulnerability Database",
+          "text": "GO-2026-7049"
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "title": "Description",
+          "text": "When a net/http client uses an HTTPS proxy, a connection established for an unencrypted HTTP request to a target could be pooled under the target authority. A later HTTPS request to that target could then be sent to the proxy."
+        },
+        {
+          "category": "general",
+          "title": "Reachability",
+          "text": "govulncheck traced the vulnerable net/http.Client.Do method from the CLI and health-check command packages. Exploitation requires the relevant HTTPS proxy and request sequence."
+        }
+      ],
+      "product_status": {
+        "known_affected": [
+          "containd-management-0.1.32-through-0.1.47",
+          "containd-engine-0.1.32-through-0.1.47"
+        ],
+        "fixed": [
+          "containd-0.1.48",
+          "containd-engine-0.1.48"
+        ]
+      },
+      "references": [
+        {
+          "category": "external",
+          "summary": "Go Vulnerability Database entry GO-2026-7049",
+          "url": "https://pkg.go.dev/vuln/GO-2026-7049"
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade the combined management appliance and standalone engine to 0.1.48 or later.",
+          "product_ids": [
+            "containd-management-0.1.32-through-0.1.47",
+            "containd-engine-0.1.32-through-0.1.47"
+          ],
+          "url": "https://github.com/tonylturner/containd/releases/tag/v0.1.48"
+        }
+      ]
+    },
+    {
+      "title": "HTTP/1 server crash due to MaxBytesReader header race",
+      "cve": "CVE-2026-97054",
+      "ids": [
+        {
+          "system_name": "Go Vulnerability Database",
+          "text": "GO-2026-6859"
+        }
+      ],
+      "notes": [
+        {
+          "category": "description",
+          "title": "Description",
+          "text": "For HTTP/1 servers, exceeding a MaxBytesReader limit could set the Connection: close response header without synchronization. A handler concurrently reading the request body and writing response headers could race and panic, crashing the server."
+        },
+        {
+          "category": "general",
+          "title": "Reachability",
+          "text": "govulncheck reported reachable net/http symbols including maxBytesReader.Read and numerous HTTP server and header operations in the command packages. Static reachability confirms symbols, not that the specific concurrent request conditions are met by every deployment."
+        }
+      ],
+      "product_status": {
+        "known_affected": [
+          "containd-management-0.1.32-through-0.1.47",
+          "containd-engine-0.1.32-through-0.1.47"
+        ],
+        "fixed": [
+          "containd-0.1.48",
+          "containd-engine-0.1.48"
+        ]
+      },
+      "references": [
+        {
+          "category": "external",
+          "summary": "Go Vulnerability Database entry GO-2026-6859",
+          "url": "https://pkg.go.dev/vuln/GO-2026-6859"
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade the combined management appliance and standalone engine to 0.1.48 or later.",
+          "product_ids": [
+            "containd-management-0.1.32-through-0.1.47",
+            "containd-engine-0.1.32-through-0.1.47"
+          ],
+          "url": "https://github.com/tonylturner/containd/releases/tag/v0.1.48"
+        }
+      ]
+    }
+  ]
+}
