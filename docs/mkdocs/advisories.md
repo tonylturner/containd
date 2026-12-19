@@ -40,12 +40,12 @@ supported engine-only service does not register the management API, although
 its executable also supports management modes.
 
 Advisory 003 covers the evidenced management releases 0.1.17–0.1.23 and
-0.1.25–0.1.50, and engine releases 0.1.35–0.1.50, for all seventeen CVEs.
+0.1.25–0.1.51, and engine releases 0.1.35–0.1.51, for all seventeen CVEs.
 Management 0.1.16 is affected by five of the original seven; its ClamAV 1.4.3
 lacks the vulnerable 1.5-only ZIP code for CVE-2026-20337/20338. The ten additions
 are not assessed for that Debian release. No claim is made for releases without
 package evidence, unpublished releases or inventories without ClamAV.
-The 0.1.50 scope follows the release package configuration and the Wolfi
+The 0.1.51 scope follows the release package configuration and the Wolfi
 package indexes at `apk.cgr.dev/chainguard` (the image repository) and
 `packages.wolfi.dev/os`, checked on 2026-12-19; both images still install
 ClamAV 1.5.2-r7. On 2026-06-08 Wolfi moved the clamav-1.5 package
@@ -68,8 +68,8 @@ indexes at both repositories publish only through 1.5.2-r7. The original seven
 have upstream fixes in ClamAV 1.5.4 (and 1.4.6 for the five affecting that line);
 fixing the complete advisory requires the updated package and a new image.
 The image scan gate accepts these known-affected findings with no fix available
-within the triage range 0.1.42–0.1.50. Acceptance expires at `before: "0.1.51-0"`,
-so 0.1.51 and its prereleases are not covered unless triage is deliberately
+within the triage range 0.1.42–0.1.51. Acceptance expires at `before: "0.1.52-0"`,
+so 0.1.52 and its prereleases are not covered unless triage is deliberately
 extended. The VEX still marks the findings `known_affected`, not fixed or
 unaffected. A remediation path is under evaluation.
 See [AV settings](services.md#av) and the advisory for exact scope.
@@ -122,10 +122,10 @@ Package assessments are scan-conditional: they appear only for the image and
 platform where the scanner reports that identifier. Unconditional vendor
 statements can also cover a release range without a scanner hit.
 
-### v0.1.42–v0.1.50 package assessments
+### v0.1.42–v0.1.51 package assessments
 
 The vendor triage covers both images at the releases named below, not future
-releases. The ClamAV assessment covers 0.1.42 through 0.1.50. The Go assessments
+releases. The ClamAV assessment covers 0.1.42 through 0.1.51. The Go assessments
 cover 0.1.42; 0.1.43 updates those dependencies, and its scan does not report
 them:
 
