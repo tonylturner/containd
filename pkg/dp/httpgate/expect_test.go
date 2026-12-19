@@ -113,10 +113,32 @@ func TestExpectFailOpenForwardsUnheld(t *testing.T) {
 	if got := log.list(); len(got) != 1 || !bytes.Equal(got[0].body, body) {
 		t.Fatal("origin did not receive the identical body")
 	}
-	ev := g.events.next(t)
-	expectEvent(t, ev, avscan.Upload, avscan.Unscanned, avscan.ReasonNotReady, avscan.PassUnscanned)
-	if ev.Size != int64(len(body)) || ev.SHA256 != "" || !ev.SHA256Partial {
-		t.Fatalf("event %+v", ev)
+	events := make(map[avscan.Direction]Event, 2)
+	for range 2 {
+		ev := g.events.next(t)
+		if ev.Direction != avscan.Upload && ev.Direction != avscan.Download {
+			t.Fatalf("unexpected event %+v", ev)
+		}
+		if _, exists := events[ev.Direction]; exists {
+			t.Fatalf("duplicate %s event %+v", ev.Direction, ev)
+		}
+		events[ev.Direction] = ev
+	}
+	up, upOK := events[avscan.Upload]
+	if !upOK {
+		t.Fatal("missing upload event")
+	}
+	expectEvent(t, up, avscan.Upload, avscan.Unscanned, avscan.ReasonNotReady, avscan.PassUnscanned)
+	if up.Size != int64(len(body)) || up.SHA256 != "" || !up.SHA256Partial {
+		t.Fatalf("upload event %+v", up)
+	}
+	down, downOK := events[avscan.Download]
+	if !downOK {
+		t.Fatal("missing download event")
+	}
+	expectEvent(t, down, avscan.Download, avscan.Unscanned, avscan.ReasonNotReady, avscan.PassUnscanned)
+	if down.Target != "/open" || down.Status != 200 || down.Size != 2 || down.ID != up.ID {
+		t.Fatalf("upload event %+v, download event %+v", up, down)
 	}
 }
 
