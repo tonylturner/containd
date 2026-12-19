@@ -518,7 +518,7 @@ export default function ProxiesPage() {
           <div className="flex items-center gap-3">
             <Image src={staticAssetURL("/icons/nginx.svg")} alt="" width={20} height={20} className="h-5 w-5" />
             <h2 className="text-sm font-semibold text-(--text)">Reverse proxy</h2>
-            <InfoTip label="Publish internal apps with host/path routing and TLS termination." />
+            <InfoTip label="Publish internal apps by hostname with TLS termination." />
           </div>
           {loading ? (
             <div className="mt-3 space-y-2">

@@ -57,6 +57,7 @@ func helpCommand(r *Registry) Command {
 		fmt.Fprintln(out, "Tips:")
 		fmt.Fprintln(out, "  - Commands are appliance-style and match longest prefix.")
 		fmt.Fprintln(out, "  - Use quotes for arguments with spaces.")
+		fmt.Fprintln(out, dnsListenZonesHelp)
 		fmt.Fprintln(out, "  - ICS add/set: --message-class autonomous|session requires DNP3 or IEC 104 and --direction request|response (autonomous: response).")
 		fmt.Fprintln(out, "  - In enforce, an ordinary ALLOW permits requests and paired solicited replies, not autonomous data or session controls.")
 		fmt.Fprintln(out, "  - preview firewall ics-rule <id> <action> <protocol> [selectors] reports predicate matches separately from retained pairing outcomes; neither proves delivery.")
@@ -101,9 +102,12 @@ func setHelpCommand(r *Registry) Command {
 		for _, c := range setCmds {
 			fmt.Fprintf(out, "  %s\n", c)
 		}
+		fmt.Fprintln(out, dnsListenZonesHelp)
 		return nil
 	}
 }
+
+const dnsListenZonesHelp = "  set dns listen-zones <csv> (- clears): Zones whose interfaces may send DNS queries to containd (UDP and TCP, IPv4 and IPv6). Empty means every interface. Enforced by the firewall; when the firewall is not enforcing, DNS answers every zone. Loopback is always allowed. Changes apply to new queries; existing flows are not cut."
 
 func splitByPrefix(cmds []string) (showCmds, setCmds, other []string) {
 	for _, c := range cmds {

@@ -34,6 +34,7 @@ func validateServices(s ServicesConfig, ifaces []Interface, zones []Zone) error 
 	}
 	check(ServiceSyslog, validateSyslogService(s.Syslog))
 	check(ServiceDNS, validateDNSService(s.DNS))
+	check(ServiceDNS, validateDNSZones(s.DNS, zoneSet))
 	check(ServiceNTP, validateNTPService(s.NTP))
 	check(ServiceProxy, validateProxy(s.Proxy))
 	check(ServiceProxy, validateProxyZones(s.Proxy, zoneSet))
@@ -76,8 +77,8 @@ func validateDNSService(cfg DNSConfig) error {
 		return fmt.Errorf("dns listenPort invalid: %d", cfg.ListenPort)
 	}
 	for _, z := range cfg.ListenZones {
-		if z == "" {
-			return errors.New("dns listenZones cannot include empty")
+		if err := ValidateDNSListenZone(z); err != nil {
+			return err
 		}
 	}
 	for _, u := range cfg.UpstreamServers {
@@ -87,6 +88,26 @@ func validateDNSService(cfg DNSConfig) error {
 	}
 	if cfg.CacheEntries < 0 || cfg.CacheEntries > 10000 {
 		return errors.New("dns cacheEntries must be between 0 and 10000")
+	}
+	return nil
+}
+
+// ValidateDNSListenZone checks inventory-free structure. DNS zone names are
+// firewall selectors, not proxy daemon comments, and have no proxy name grammar.
+func ValidateDNSListenZone(name string) error {
+	if strings.TrimSpace(name) == "" {
+		return fmt.Errorf("services.dns.listenZones contains blank zone %q; select a configured zone or clear the list for every interface", name)
+	}
+	return nil
+}
+
+// Inventory membership belongs to contextual validation, not DNSManager's
+// service-only preflight. DNS names need not satisfy proxy daemon grammar.
+func validateDNSZones(cfg DNSConfig, zones map[string]struct{}) error {
+	for _, name := range cfg.ListenZones {
+		if _, ok := zones[name]; !ok {
+			return fmt.Errorf("services.dns.listenZones references unknown zone %q; select a configured zone with matching case or remove this value", name)
+		}
 	}
 	return nil
 }

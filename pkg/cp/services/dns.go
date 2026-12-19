@@ -74,7 +74,7 @@ func newDNSLogger() *zap.SugaredLogger {
 }
 
 func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
-	if err := validateDaemonService(config.ServicesConfig{DNS: cfg}); err != nil {
+	if err := checkDNSConfig(cfg); err != nil {
 		return err
 	}
 	m.applyMu.Lock()
@@ -102,6 +102,10 @@ func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
 		return fmt.Errorf("dnsmasq binary not found; set CONTAIND_DNSMASQ_PATH or install dnsmasq")
 	}
 
+	m.mu.Lock()
+	sameDaemonConfig := renderDnsmasq(m.lastCfg) == renderDnsmasq(cfg)
+	daemonRunning := m.running && processLive(m.cmd, m.done)
+	m.mu.Unlock()
 	if err := publishDaemonFiles(ctx, daemonFile{path: path, body: []byte(renderDnsmasq(cfg)), check: m.checkConfig}); err != nil {
 		return serviceConfigError(config.ServiceDNS, err)
 	}
@@ -112,12 +116,14 @@ func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
 	m.mu.Unlock()
 
 	if m.Supervise && m.DnsmasqPath != "" {
-		if err := m.startOrRestart(path); err != nil {
-			m.mu.Lock()
-			m.lastError = err.Error()
-			m.mu.Unlock()
-			m.emit("service.dns.start_failed", map[string]any{"error": err.Error(), "error_count": 1})
-			return err
+		if !sameDaemonConfig || !daemonRunning {
+			if err := m.startOrRestart(path); err != nil {
+				m.mu.Lock()
+				m.lastError = err.Error()
+				m.mu.Unlock()
+				m.emit("service.dns.start_failed", map[string]any{"error": err.Error(), "error_count": 1})
+				return err
+			}
 		}
 		if err := m.waitListener(ctx, cfg.ListenPort); err != nil {
 			m.mu.Lock()
@@ -132,7 +138,7 @@ func (m *DNSManager) Apply(ctx context.Context, cfg config.DNSConfig) error {
 }
 
 func (m *DNSManager) Validate(ctx context.Context, cfg config.DNSConfig) error {
-	if err := validateDaemonService(config.ServicesConfig{DNS: cfg}); err != nil {
+	if err := checkDNSConfig(cfg); err != nil {
 		return err
 	}
 	if !cfg.Enabled {
@@ -148,6 +154,18 @@ func (m *DNSManager) Validate(ctx context.Context, cfg config.DNSConfig) error {
 
 func (m *DNSManager) checkConfig(ctx context.Context, path string) error {
 	return checkDaemon(ctx, m.DnsmasqPath, "--test", "--conf-file="+path)
+}
+
+func checkDNSConfig(cfg config.DNSConfig) error {
+	// The store checks membership; runtime managers have no zone inventory.
+	for _, name := range cfg.ListenZones {
+		if err := config.ValidateDNSListenZone(name); err != nil {
+			return serviceConfigError(config.ServiceDNS, err)
+		}
+	}
+	structural := cfg
+	structural.ListenZones = nil
+	return validateDaemonService(config.ServicesConfig{DNS: structural})
 }
 
 func (m *DNSManager) Current() config.DNSConfig {

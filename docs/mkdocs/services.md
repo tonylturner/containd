@@ -320,18 +320,26 @@ do not fill missing series with zero in alerts or dashboards.
 ## DNS (dnsmasq)
 
 - Config model: `services.dns` with `enabled`, `listenPort`, `listenZones`, `cacheEntries`, `upstreamServers`.
+- `listenZones`: Zones whose interfaces may send DNS queries to containd (UDP and TCP, IPv4 and IPv6). Empty means every interface. Enforced by the firewall; when the firewall is not enforcing, DNS answers every zone. Loopback is always allowed. Changes apply to new queries; existing flows are not cut.
+  Entries must exactly match configured zone names, including case, even when
+  DNS is disabled. Clear a reference before deleting or renaming its zone.
+  Invalid legacy settings remain loadable but DNS is quarantined until repaired.
+  This is ingress admission, not socket binding or destination-address selection;
+  routed queries are classified by their ingress interface. Other local-input
+  allowances remain additive, including management recovery rules.
 - Forward-only: an empty upstream list uses the container's `/etc/resolv.conf`
   (normally Docker DNS), not root-server recursion. Explicit upstreams replace
   that resolver list. Use IP addresses, optionally `addr@port`, including IPv6.
 - `cacheEntries` is an entry count, from 0 to 10000. Zero uses dnsmasq's default
   (150 entries). Schema 0.1.12 drops the old `cacheSizeMB` value on upgrade/import
   without converting units; `config.dns_cache.migrated` audit/events record it.
-- Configuration changes restart dnsmasq. It listens on IPv4 and IPv6 wildcard
-  sockets on `listenPort` (default 53), including addresses and interfaces added
-  after startup. Replies use the address the client queried, including secondary
-  addresses. Local and routed clients are answered when admitted by the same
-  firewall `listenZones` policy for either address family. DNSSEC is not
-  configured. DNS never enables DHCP, TFTP or router advertisements.
+- Changes to dnsmasq settings restart dnsmasq; listen-zone changes do not. It
+  listens on IPv4 and IPv6 wildcard sockets on `listenPort` (default 53),
+  including addresses and interfaces added after startup. Replies use the
+  address the client queried, including secondary addresses. Local and routed
+  clients are answered when admitted by the same firewall `listenZones` policy
+  for either address family. DNSSEC is not configured. DNS never enables DHCP,
+  TFTP or router advertisements.
 - `CONTAIND_DNSMASQ_PATH` overrides binary discovery. Supervision is enabled by
   default (`CONTAIND_SUPERVISE_DNS`); generated config is `dnsmasq.conf` under
   `CONTAIND_SERVICES_DIR` (default `/data/services`).
@@ -345,6 +353,11 @@ do not fill missing series with zero in alerts or dashboards.
 - API:
   - `GET/POST /api/v1/services/dns`
 - Status and runtime events surface in `/api/v1/services/status` and `/api/v1/events`.
+- To verify scoped admission, run `bash scripts/smoke-dns-zones.sh` from the
+  repository root with Docker Compose available. It builds the real management
+  image from the smoke Compose definition under a unique tag, uses isolated
+  dual-stack networks and a deterministic local upstream, and removes only its
+  own Compose project and image on exit. Diagnostics remain in `build/`.
 
 ## NTP (chrony)
 

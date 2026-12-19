@@ -2323,7 +2323,10 @@ components:
         cacheEntries: {type: integer, minimum: 0, maximum: 10000, description: "Cache entry count; 0 uses dnsmasq default (150)."}
         enabled: {type: boolean}
         listenPort: {type: integer}
-        listenZones: {items: {type: string}, type: array}
+        listenZones:
+          items: {type: string}
+          type: array
+          description: "Zones whose interfaces may send DNS queries to containd (UDP and TCP, IPv4 and IPv6). Empty means every interface. Enforced by the firewall; when the firewall is not enforcing, DNS answers every zone. Loopback is always allowed. Changes apply to new queries; existing flows are not cut."
         upstreamServers: {items: {type: string}, type: array}
       type: object
     DPIExclusion:
